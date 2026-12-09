@@ -213,6 +213,11 @@ button, input, select, textarea {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes voiceBar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
 /* Leaflet Dark Mode Custom Styles */
 .propgpt-map-container .leaflet-container {
   background-color: var(--bg-main) !important;

@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { FEATURED_LOCALITIES } from '../../constants/localities';
 import { createSpeechSession } from '../../services/speechRecognition';
+import { getPreferences } from '../../services/chatStorage';
 
 export default function ChatInput({
   onSendMessage,
@@ -21,6 +22,7 @@ export default function ChatInput({
   const textareaRef = useRef(null);
   const recognitionRef = useRef(null);
   const localityWrapperRef = useRef(null);
+  const errorTimerRef = useRef(null);
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -35,6 +37,9 @@ export default function ChatInput({
         recognitionRef.current.dispose();
         recognitionRef.current = null;
       }
+      if (errorTimerRef.current) {
+        clearTimeout(errorTimerRef.current);
+      }
     };
   }, []);
 
@@ -48,6 +53,12 @@ export default function ChatInput({
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [showLocalityMenu]);
+
+  const showTimedError = (msg, durationMs = 5500) => {
+    setSpeechError(msg);
+    if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+    errorTimerRef.current = setTimeout(() => setSpeechError(null), durationMs);
+  };
 
   const handleSubmit = (e) => {
     if (e) e.preventDefault();
@@ -83,11 +94,6 @@ export default function ChatInput({
 
   const toggleListening = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      setSpeechError("Voice input is not supported in this browser. Try Chrome or Edge.");
-      setTimeout(() => setSpeechError(null), 5000);
-      return;
-    }
 
     if (isListening) {
       if (recognitionRef.current) {
@@ -97,30 +103,34 @@ export default function ChatInput({
       return;
     }
 
+    if (recognitionRef.current) {
+      recognitionRef.current.dispose();
+      recognitionRef.current = null;
+    }
+
     try {
       setSpeechError(null);
+      const prefs = getPreferences();
       const session = createSpeechSession({
+        SpeechRecognition,
+        initialText: input,
+        preferences: prefs,
+        onText: (text) => setInput(text),
         onInterim: (text) => setInterimText(text),
-        onFinal: (text) => {
-          setInput((prev) => (prev ? prev + ' ' + text : text));
-          setInterimText('');
-        },
+        onListening: (listening) => setIsListening(listening),
         onError: (err) => {
-          setSpeechError(err);
-          setIsListening(false);
-          setTimeout(() => setSpeechError(null), 6000);
-        },
-        onEnd: () => {
+          showTimedError(err, 6000);
           setIsListening(false);
         }
       });
+
+      if (!session) return;
+
       recognitionRef.current = session;
       session.start();
-      setIsListening(true);
     } catch {
-      setSpeechError("Unable to start microphone. Please check browser permissions.");
+      showTimedError("Unable to start microphone. Please check browser permissions.", 5000);
       setIsListening(false);
-      setTimeout(() => setSpeechError(null), 5000);
     }
   };
 
@@ -147,10 +157,64 @@ export default function ChatInput({
         </div>
       )}
 
+      {isListening && (
+        <div
+          className="animate-fade-in"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            background: '#171717',
+            border: '1px solid rgba(255, 23, 68, 0.45)',
+            borderRadius: '8px',
+            padding: '7px 12px',
+            marginBottom: '8px',
+            fontSize: '12px',
+            color: '#F5F5F5'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '2px', height: '14px' }}>
+              {[0, 0.15, 0.3, 0.1].map((delay, i) => (
+                <span
+                  key={i}
+                  style={{
+                    width: '2.5px',
+                    height: '14px',
+                    borderRadius: '2px',
+                    background: '#FF1744',
+                    transformOrigin: 'center',
+                    animation: `voiceBar 0.75s ease-in-out infinite ${delay}s`
+                  }}
+                />
+              ))}
+            </div>
+            <span>Listening &mdash; speak your property details...</span>
+          </div>
+          <button
+            type="button"
+            onClick={toggleListening}
+            style={{
+              background: 'rgba(255, 23, 68, 0.15)',
+              border: '1px solid rgba(255, 23, 68, 0.35)',
+              borderRadius: '5px',
+              color: '#FF1744',
+              fontSize: '11px',
+              fontWeight: 600,
+              padding: '2px 8px',
+              cursor: 'pointer'
+            }}
+          >
+            Stop
+          </button>
+        </div>
+      )}
+
       {/* Composer Surface */}
       <div style={{
         background: '#1C1C1C',
-        border: `1px solid ${isFocused ? 'rgba(255, 23, 68, 0.55)' : '#292929'}`,
+        border: `1px solid ${isListening ? 'rgba(255, 23, 68, 0.65)' : isFocused ? 'rgba(255, 23, 68, 0.55)' : '#292929'}`,
         borderRadius: '14px',
         padding: '10px 12px 10px 14px',
         boxShadow: '0 12px 32px rgba(0, 0, 0, 0.5)',
@@ -279,15 +343,15 @@ export default function ChatInput({
             <button
               type="button"
               onClick={toggleListening}
-              title={isListening ? "Stop listening" : "Voice input (en-IN)"}
-              aria-label={isListening ? "Stop listening" : "Start voice input"}
+              title={isListening ? "Stop voice input" : "Speak property details (Web Speech API)"}
+              aria-label={isListening ? "Stop voice input" : "Start voice input"}
               style={{
                 width: '32px',
                 height: '32px',
                 borderRadius: '8px',
-                background: isListening ? 'rgba(239, 68, 68, 0.18)' : '#171717',
-                border: isListening ? '1px solid #EF4444' : '1px solid #292929',
-                color: isListening ? '#EF4444' : '#B3B3B3',
+                background: isListening ? 'rgba(255, 23, 68, 0.18)' : '#171717',
+                border: isListening ? '1px solid #FF1744' : '1px solid #292929',
+                color: isListening ? '#FF1744' : '#B3B3B3',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -306,7 +370,7 @@ export default function ChatInput({
                     width: '7px',
                     height: '7px',
                     borderRadius: '50%',
-                    background: '#EF4444',
+                    background: '#FF1744',
                     animation: 'pulseGlow 1s infinite'
                   }} />
                 </>
