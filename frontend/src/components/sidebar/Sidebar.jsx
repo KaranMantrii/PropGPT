@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import {
   Building2, Plus, MessageSquare, Calculator, Search,
-  Trash2, Edit2, Check, X, SlidersHorizontal, ChevronRight, PanelLeftClose
+  Trash2, Edit2, Check, X, SlidersHorizontal, ChevronRight, PanelLeftClose, Network
 } from 'lucide-react';
 
 export default function Sidebar({
@@ -459,6 +459,38 @@ export default function Sidebar({
             </div>
             <ChevronRight size={14} color="#777777" />
           </button>
+
+          <a
+            href="/sitemap.html"
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '6px 10px',
+              borderRadius: '8px',
+              color: '#777777',
+              textDecoration: 'none',
+              fontSize: '12px',
+              fontWeight: 500,
+              transition: 'all 0.15s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = '#171717';
+              e.currentTarget.style.color = '#F5F5F5';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.color = '#777777';
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Network size={13} />
+              <span>Site Map</span>
+            </div>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10px' }}>/sitemap</span>
+          </a>
         </div>
       </aside>
     </>

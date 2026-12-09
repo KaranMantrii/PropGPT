@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Sidebar from './components/sidebar/Sidebar';
 import ChatInterface from './components/chat/ChatInterface';
 import ManualPredictionForm from './components/manual-form/ManualPredictionForm';
@@ -15,8 +15,16 @@ import {
 import { checkHealth } from './services/plumberApi';
 import './App.css';
 
+function getViewFromPath(pathname) {
+  const clean = (pathname || '/').toLowerCase();
+  if (clean.startsWith('/calculator') || clean.startsWith('/predictor')) {
+    return 'predictor';
+  }
+  return 'chat';
+}
+
 export default function App() {
-  const [activeView, setActiveView] = useState('chat'); // 'chat' | 'predictor'
+  const [activeView, setActiveView] = useState(() => getViewFromPath(window.location.pathname));
   const [sessions, setSessions] = useState(() => getSessions());
   const [currentSessionId, setCurrentSessionIdState] = useState(() => getCurrentSessionId());
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -24,6 +32,23 @@ export default function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [backendStatus, setBackendStatus] = useState('checking');
   const [pendingPrompt, setPendingPrompt] = useState(null);
+
+  const navigateView = useCallback((nextView) => {
+    setActiveView(nextView);
+    const targetPath = nextView === 'predictor' ? '/calculator' : '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+  }, []);
+
+  // Sync active view on browser Back / Forward navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveView(getViewFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Verify backend health on mount
   useEffect(() => {
@@ -66,14 +91,14 @@ export default function App() {
   const handleSelectSession = (sessionId) => {
     setCurrentSessionId(sessionId);
     setCurrentSessionIdState(sessionId);
-    setActiveView('chat');
+    navigateView('chat');
   };
 
   const handleNewChat = () => {
     const fresh = createNewSession("New Property Valuation");
     setSessions(getSessions());
     setCurrentSessionIdState(fresh.id);
-    setActiveView('chat');
+    navigateView('chat');
   };
 
   const handleDeleteSession = (sessionId) => {
@@ -92,7 +117,7 @@ export default function App() {
   };
 
   const handleAskAiFromPredictor = (promptText, context) => {
-    setActiveView('chat');
+    navigateView('chat');
     const fresh = createNewSession('Manual valuation discussion');
     if (context?.backendSessionId) updateSessionMessages(fresh.id, fresh.messages, context.backendSessionId);
     setSessions(getSessions());
@@ -104,7 +129,7 @@ export default function App() {
     <div className="app-container">
       <Sidebar
         activeView={activeView}
-        onSelectView={(view) => setActiveView(view)}
+        onSelectView={navigateView}
         sessions={sessions}
         currentSessionId={currentSessionId}
         onSelectSession={handleSelectSession}
@@ -143,7 +168,7 @@ export default function App() {
               onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
               isDesktopSidebarCollapsed={isDesktopSidebarCollapsed}
               onExpandDesktopSidebar={() => setIsDesktopSidebarCollapsed(false)}
-              onSwitchToChat={() => setActiveView('chat')}
+              onSwitchToChat={() => navigateView('chat')}
               onAskAiInstead={(prompt, context) => {
                 handleAskAiFromPredictor(prompt, context);
               }}
