@@ -20,6 +20,7 @@ export default function App() {
   const [sessions, setSessions] = useState(() => getSessions());
   const [currentSessionId, setCurrentSessionIdState] = useState(() => getCurrentSessionId());
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isDesktopSidebarCollapsed, setIsDesktopSidebarCollapsed] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [backendStatus, setBackendStatus] = useState('checking');
   const [pendingPrompt, setPendingPrompt] = useState(null);
@@ -46,6 +47,18 @@ export default function App() {
       mounted = false;
       clearInterval(interval);
     };
+  }, []);
+
+  // Keyboard shortcut: Ctrl+B / Cmd+B toggles desktop sidebar
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setIsDesktopSidebarCollapsed(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   const currentSession = sessions.find(s => s.id === currentSessionId) || sessions[0] || null;
@@ -102,9 +115,11 @@ export default function App() {
         backendStatus={backendStatus}
         isMobileOpen={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
+        isDesktopCollapsed={isDesktopSidebarCollapsed}
+        onToggleDesktopCollapse={() => setIsDesktopSidebarCollapsed(prev => !prev)}
       />
 
-      <main className="main-workspace">
+      <main className={`main-workspace${isDesktopSidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}>
         {activeView === 'chat' && currentSession ? (
           <ChatInterface
             key={currentSession.id}
@@ -112,6 +127,8 @@ export default function App() {
             onUpdateSession={handleUpdateSession}
             onNewChat={handleNewChat}
             onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
+            isDesktopSidebarCollapsed={isDesktopSidebarCollapsed}
+            onExpandDesktopSidebar={() => setIsDesktopSidebarCollapsed(false)}
             pendingPrompt={pendingPrompt}
             onConsumePrompt={() => setPendingPrompt(null)}
           />
@@ -124,6 +141,8 @@ export default function App() {
           }}>
             <ManualPredictionForm
               onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
+              isDesktopSidebarCollapsed={isDesktopSidebarCollapsed}
+              onExpandDesktopSidebar={() => setIsDesktopSidebarCollapsed(false)}
               onSwitchToChat={() => setActiveView('chat')}
               onAskAiInstead={(prompt, context) => {
                 handleAskAiFromPredictor(prompt, context);

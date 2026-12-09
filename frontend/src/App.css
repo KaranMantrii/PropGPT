@@ -9,6 +9,27 @@
   color: var(--text-primary, #F5F5F5);
 }
 
+.app-sidebar {
+  width: 264px;
+  height: 100vh;
+  background: #0D0D0D;
+  border-right: 1px solid #292929;
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateX(-100%);
+}
+
+.app-sidebar.is-mobile-open {
+  transform: translateX(0);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+}
+
 .main-workspace {
   min-width: 0;
   flex: 1;
@@ -16,31 +37,50 @@
   overflow-y: auto;
   position: relative;
   background-color: #111111;
-  transition: margin-left 0.25s ease;
+  margin-left: 0;
+  transition: margin-left 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.desktop-collapse-btn,
+.desktop-expand-btn {
+  display: none;
+}
+
+.mobile-hamburger-btn,
+.mobile-close-btn {
+  display: flex;
 }
 
 @media (min-width: 768px) {
-  .sidebar-desktop-visible {
-    transform: translateX(0) !important;
-    position: fixed !important;
-    width: 264px !important;
+  .app-sidebar {
+    transform: translateX(0);
+  }
+
+  .app-sidebar.is-desktop-collapsed {
+    transform: translateX(-100%);
   }
 
   .main-workspace {
-    margin-left: 264px !important;
+    margin-left: 264px;
   }
 
-  .mobile-hamburger-btn {
-    display: none !important;
+  .main-workspace.is-sidebar-collapsed {
+    margin-left: 0;
   }
 
+  .mobile-hamburger-btn,
   .mobile-close-btn {
-    display: none !important;
+    display: none;
+  }
+
+  .desktop-collapse-btn,
+  .desktop-expand-btn {
+    display: inline-flex;
   }
 }
 
 @media (max-width: 767px) {
-  .chat-header { padding: 12px 14px !important; gap: 8px; }
+  .chat-header { padding: 0 14px !important; gap: 8px; }
   .chat-header-left, .chat-header-title { min-width: 0; flex: 1; }
   .chat-header-actions { flex-shrink: 0; }
   .chat-property-tag { display: none !important; }
@@ -48,20 +88,7 @@
   .chat-scroll { padding-bottom: 220px !important; }
   .manual-type-tabs { flex-direction: column; gap: 4px; }
   .manual-type-tabs > button { width: 100%; min-width: 0; }
-  .sidebar-desktop-visible {
-    width: 264px !important;
-    z-index: 60 !important;
-  }
-
-  .main-workspace {
-    margin-left: 0 !important;
-  }
-
-  .mobile-hamburger-btn {
-    display: flex !important;
-  }
-
-  .mobile-close-btn {
-    display: flex !important;
+  .app-sidebar {
+    z-index: 60;
   }
 }

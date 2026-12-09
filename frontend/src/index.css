@@ -198,6 +198,11 @@ button, input, select, textarea {
   animation: spin 1s linear infinite;
 }
 
+@keyframes progressShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
 /* Leaflet Dark Mode Custom Styles */
 .propgpt-map-container .leaflet-container {
   background-color: var(--bg-main) !important;

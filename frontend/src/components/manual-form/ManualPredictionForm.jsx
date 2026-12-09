@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import {
-  Building, Home, Key, AlertTriangle, RefreshCw, MessageSquare, ArrowRight, Menu
+  Building, Home, Key, AlertTriangle, RefreshCw, MessageSquare, ArrowRight, Menu, PanelLeftOpen
 } from 'lucide-react';
 import { FEATURED_LOCALITIES, LOCALITIES } from '../../constants/localities';
 import { predictFlat, predictHouse, predictRent } from '../../services/plumberApi';
 import PredictionResultPanel from './PredictionResultPanel';
+import ValuationLoader from '../common/ValuationLoader';
 
 const inputControlStyle = {
   width: '100%',
@@ -28,6 +29,8 @@ const fieldLabelStyle = {
 export default function ManualPredictionForm({
   onAskAiInstead,
   onOpenMobileMenu,
+  isDesktopSidebarCollapsed = false,
+  onExpandDesktopSidebar,
   onSwitchToChat
 }) {
   const [activeTab, setActiveTab] = useState('flat'); // 'flat' | 'house' | 'rent'
@@ -202,7 +205,6 @@ export default function ManualPredictionForm({
               className="mobile-hamburger-btn"
               aria-label="Open navigation"
               style={{
-                display: 'none',
                 background: '#1C1C1C',
                 border: '1px solid #292929',
                 borderRadius: '8px',
@@ -212,6 +214,22 @@ export default function ManualPredictionForm({
               }}
             >
               <Menu size={17} />
+            </button>
+          )}
+          {isDesktopSidebarCollapsed && onExpandDesktopSidebar && (
+            <button
+              type="button"
+              onClick={onExpandDesktopSidebar}
+              className="desktop-expand-btn btn-secondary"
+              title="Expand sidebar (Ctrl+B)"
+              aria-label="Expand sidebar"
+              style={{
+                padding: '6px',
+                borderRadius: '8px',
+                color: '#B3B3B3'
+              }}
+            >
+              <PanelLeftOpen size={16} />
             </button>
           )}
           <span style={{
@@ -605,6 +623,12 @@ export default function ManualPredictionForm({
                     )}
                   </div>
                 </div>
+
+                {loading && (
+                  <div style={{ marginBottom: '18px' }}>
+                    <ValuationLoader mode="calculator" />
+                  </div>
+                )}
 
                 {/* Actions Footer */}
                 <div style={{

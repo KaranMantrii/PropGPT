@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  Trash2, Building2, Menu, Plus, Check, X
+  Trash2, Building2, Menu, Plus, Check, X, PanelLeftOpen
 } from 'lucide-react';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import ChatHomeEmptyState from './ChatHomeEmptyState';
+import ValuationLoader from '../common/ValuationLoader';
 import { sendChatMessage } from '../../services/plumberApi';
 import { updateSessionMessages } from '../../services/chatStorage';
 
@@ -13,6 +14,8 @@ export default function ChatInterface({
   onUpdateSession,
   onNewChat,
   onOpenMobileMenu,
+  isDesktopSidebarCollapsed = false,
+  onExpandDesktopSidebar,
   pendingPrompt,
   onConsumePrompt
 }) {
@@ -182,7 +185,6 @@ export default function ChatInterface({
               className="mobile-hamburger-btn"
               aria-label="Open navigation"
               style={{
-                display: 'none',
                 background: '#1C1C1C',
                 border: '1px solid #292929',
                 borderRadius: '8px',
@@ -192,6 +194,23 @@ export default function ChatInterface({
               }}
             >
               <Menu size={17} />
+            </button>
+          )}
+
+          {isDesktopSidebarCollapsed && onExpandDesktopSidebar && (
+            <button
+              type="button"
+              onClick={onExpandDesktopSidebar}
+              className="desktop-expand-btn btn-secondary"
+              title="Expand sidebar (Ctrl+B)"
+              aria-label="Expand sidebar"
+              style={{
+                padding: '6px',
+                borderRadius: '8px',
+                color: '#B3B3B3'
+              }}
+            >
+              <PanelLeftOpen size={16} />
             </button>
           )}
 
@@ -323,39 +342,25 @@ export default function ChatInterface({
               <div style={{
                 display: 'flex',
                 alignItems: 'flex-start',
-                gap: '12px',
+                gap: '10px',
                 marginBottom: '20px'
               }}>
                 <div style={{
-                  width: '32px',
-                  height: '32px',
+                  width: '30px',
+                  height: '30px',
                   borderRadius: '8px',
                   background: '#171717',
                   border: '1px solid rgba(255, 23, 68, 0.38)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  flexShrink: 0
+                  flexShrink: 0,
+                  marginTop: '2px'
                 }}>
-                  <Building2 size={15} color="#FF1744" />
+                  <Building2 size={14} color="#FF1744" />
                 </div>
-                <div style={{
-                  background: '#171717',
-                  border: '1px solid #292929',
-                  padding: '12px 16px',
-                  borderRadius: '4px 12px 12px 12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  color: '#B3B3B3',
-                  fontSize: '13px'
-                }}>
-                  <div style={{ display: 'flex', gap: '4px' }}>
-                    <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#FF1744', animation: 'pulseGlow 1.1s infinite 0s' }} />
-                    <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#B00035', animation: 'pulseGlow 1.1s infinite 0.2s' }} />
-                    <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#6A003F', animation: 'pulseGlow 1.1s infinite 0.4s' }} />
-                  </div>
-                  <span>Evaluating property details...</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <ValuationLoader mode="chat" />
                 </div>
               </div>
             )}

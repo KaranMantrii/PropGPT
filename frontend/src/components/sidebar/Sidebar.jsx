@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import {
   Building2, Plus, MessageSquare, Calculator, Search,
-  Trash2, Edit2, Check, X, SlidersHorizontal, ChevronRight
+  Trash2, Edit2, Check, X, SlidersHorizontal, ChevronRight, PanelLeftClose
 } from 'lucide-react';
 
 export default function Sidebar({
@@ -16,7 +16,9 @@ export default function Sidebar({
   onOpenSettings,
   backendStatus = 'online',
   isMobileOpen = false,
-  onCloseMobile
+  onCloseMobile,
+  isDesktopCollapsed = false,
+  onToggleDesktopCollapse
 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [editingSessionId, setEditingSessionId] = useState(null);
@@ -93,27 +95,11 @@ export default function Sidebar({
       )}
 
       <aside
-        style={{
-          width: '264px',
-          height: '100vh',
-          background: '#0D0D0D',
-          borderRight: '1px solid #292929',
-          display: 'flex',
-          flexDirection: 'column',
-          zIndex: 50,
-          position: 'fixed',
-          top: 0,
-          bottom: 0,
-          left: 0,
-          transition: 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-          transform: isMobileOpen ? 'translateX(0)' : 'translateX(-100%)',
-          boxShadow: isMobileOpen ? '0 0 40px rgba(0, 0, 0, 0.85)' : 'none'
-        }}
-        className="sidebar-desktop-visible"
+        className={`app-sidebar${isMobileOpen ? ' is-mobile-open' : ''}${isDesktopCollapsed ? ' is-desktop-collapsed' : ''}`}
       >
         {/* Brand Header */}
         <div style={{
-          padding: '16px 16px 14px',
+          padding: '16px 14px 14px 16px',
           borderBottom: '1px solid #292929',
           display: 'flex',
           alignItems: 'center',
@@ -150,24 +136,58 @@ export default function Sidebar({
             </div>
           </div>
 
-          {onCloseMobile && (
-            <button
-              type="button"
-              onClick={onCloseMobile}
-              aria-label="Close sidebar"
-              style={{
-                display: 'none',
-                background: 'transparent',
-                border: 'none',
-                color: '#B3B3B3',
-                cursor: 'pointer',
-                padding: '4px'
-              }}
-              className="mobile-close-btn"
-            >
-              <X size={18} />
-            </button>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            {onToggleDesktopCollapse && (
+              <button
+                type="button"
+                onClick={onToggleDesktopCollapse}
+                title="Collapse sidebar (Ctrl+B)"
+                aria-label="Collapse sidebar"
+                className="desktop-collapse-btn"
+                style={{
+                  background: 'transparent',
+                  border: '1px solid transparent',
+                  borderRadius: '6px',
+                  color: '#777777',
+                  cursor: 'pointer',
+                  padding: '5px',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transition: 'all 0.15s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = '#171717';
+                  e.currentTarget.style.borderColor = '#292929';
+                  e.currentTarget.style.color = '#F5F5F5';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'transparent';
+                  e.currentTarget.style.borderColor = 'transparent';
+                  e.currentTarget.style.color = '#777777';
+                }}
+              >
+                <PanelLeftClose size={16} />
+              </button>
+            )}
+
+            {onCloseMobile && (
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                aria-label="Close sidebar"
+                className="mobile-close-btn"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#B3B3B3',
+                  cursor: 'pointer',
+                  padding: '4px'
+                }}
+              >
+                <X size={18} />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* New Chat Action + Workspace Switcher */}
