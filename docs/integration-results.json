@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-10-26T05:02:48.474Z",
+  "testedAt": "2026-12-09T12:11:02.532Z",
   "records": [
     {
       "label": "HTTP health scalar contract",
@@ -8,13 +8,13 @@
     {
       "label": "HTTP flat model",
       "details": {
-        "price": "88.36 Lac"
+        "price": "92.84 Lac"
       }
     },
     {
       "label": "HTTP house model",
       "details": {
-        "price": "1.73 Cr"
+        "price": "3.32 Cr"
       }
     },
     {
@@ -34,7 +34,7 @@
     {
       "label": "manual estimate reused for AI explanation",
       "details": {
-        "reply": "**Previous model estimate: 88.36 Lac**\n\n**Property:** 2 BHK in Kukatpally, 1200 sq.ft (Super).\n\nThe estimate uses the supplied property details and the trained valuation model. Advertised listings provide context; they do not establish the final negotiated price.\n\n**Listing evidence:** 11 matching locality listings; median asking price ₹10,500,000; middle half of listings ₹9,150,000–₹12,500,000; median ₹8,370 per sq.ft.\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
+        "reply": "**Previous model estimate: 92.84 Lac**\n\n**Property:** 2 BHK in Kukatpally, 1200 sq.ft (Super).\n\nThe estimate uses the supplied property details and the trained valuation model. Advertised listings provide context; they do not establish the final negotiated price.\n\n**Listing evidence:** 11 matching locality listings; median asking price ₹10,500,000; middle half of listings ₹9,150,000–₹12,500,000; median ₹8,370 per sq.ft.\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
         "prediction": null,
         "property": {
           "intent": "flat_purchase",
@@ -150,8 +150,8 @@
     {
       "label": "live LLM partial optional details",
       "details": {
-        "reply": "**Model estimate: 95.96 Lac**\n\n**Property:** 2 BHK in Kukatpally, 1200 sq.ft (Carpet).\n\nThe model estimate for this semi‑furnished, two‑bathroom resale flat in Kukatpally sits above the median of the eight comparable listings, which are all carpet‑area two‑bedroom units in the same locality. Those comparables show a spread of asking prices, with some smaller, fully furnished units listed lower and a few larger or similarly sized semi‑furnished units listed higher. Because the sample consists only of advertised asking prices and not confirmed transactions, and because the subject property lacks balconies while most comparables include one or two, a precise like‑for‑like comparison cannot be established. The model’s figure should therefore be treated as an indicative reference rather than a definitive valuation.\n\n**Listing evidence:** 8 matching locality listings; median asking price ₹8,650,000; middle half of listings ₹8,300,000–₹9,700,000; median ₹8,640 per sq.ft.\n\n**Default assumptions:** Area basis: Carpet\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
-        "prediction": "95.96 Lac",
+        "reply": "**Model estimate: 1.02 Cr**\n\n**Property:** 2 BHK in Kukatpally, 1200 sq.ft (Carpet).\n\nThe model estimate for this semi‑furnished, two‑bathroom resale flat in Kukatpally sits above the median asking price observed in the locality sample. The comparable listings show a spread of advertised prices, with most units offering balconies and a mix of furnished or semi‑furnished finishes; the subject property lacks balconies, which may affect buyer perception. Because the evidence consists only of historical asking prices and not confirmed transactions, and because feature‑level price drivers are not quantified, a precise comparative adjustment cannot be established. The assessment should therefore be treated as an indicative guide rather than a definitive valuation.\n\n**Listing evidence:** 8 matching locality listings; median asking price ₹8,650,000; middle half of listings ₹8,300,000–₹9,700,000; median ₹8,640 per sq.ft.\n\n**Default assumptions:** Area basis: Carpet\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
+        "prediction": "1.02 Cr",
         "property": {
           "intent": "flat_purchase",
           "locality": "Kukatpally",
@@ -173,7 +173,7 @@
         "state": {
           "stage": "completed",
           "prediction_status": "completed",
-          "previous_prediction": "95.96 Lac",
+          "previous_prediction": "1.02 Cr",
           "required_fields": {
             "query_area": 1200,
             "query_bhk": 2,
@@ -200,8 +200,8 @@
     {
       "label": "live LLM locality follow-up",
       "details": {
-        "reply": "**Model estimate: 95.94 Lac**\n\n**Property:** 2 BHK in Miyapur, 1200 sq.ft (Carpet).\n\nThe model estimate for this semi‑furnished resale flat in Miyapur is derived from a set of eight comparable listings that share the same locality, bedroom count and carpet area. Those listings show a spread of asking prices and per‑square‑foot rates, reflecting differences in furnishing level, balcony count, facing direction and whether the unit is marketed as new or resale. Because the comparables are historical advertised prices rather than confirmed transactions, and because the subject property’s semi‑furnished status and lack of balconies are not perfectly matched in the sample, the estimate carries uncertainty. A detailed comparison cannot be established beyond the supplied evidence.\n\n**Listing evidence:** 37 matching locality listings; median asking price ₹10,000,000; middle half of listings ₹7,900,000–₹10,700,000; median ₹9,892 per sq.ft.\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
-        "prediction": "95.94 Lac",
+        "reply": "**Model estimate: 93.02 Lac**\n\n**Property:** 2 BHK in Miyapur, 1200 sq.ft (Carpet).\n\nThe model estimate for this semi‑furnished resale flat in Miyapur falls within the spread of historical asking prices observed for comparable two‑bedroom units of similar carpet area. Those listings show a wide range of advertised prices, reflecting differences in furnishing level, balcony count, facing direction and whether the unit was marketed as new or resale. Because the comparable set mixes new and resale transactions, varies in furnishing and balcony provision, and is based solely on asking prices rather than confirmed sales, a precise like‑for‑like comparison cannot be established. The estimate should therefore be treated as an indicative reference point, not a definitive valuation.\n\n**Listing evidence:** 37 matching locality listings; median asking price ₹10,000,000; middle half of listings ₹7,900,000–₹10,700,000; median ₹9,892 per sq.ft.\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
+        "prediction": "93.02 Lac",
         "property": {
           "intent": "flat_purchase",
           "locality": "Miyapur",
@@ -223,7 +223,7 @@
         "state": {
           "stage": "completed",
           "prediction_status": "completed",
-          "previous_prediction": "95.94 Lac",
+          "previous_prediction": "93.02 Lac",
           "required_fields": {
             "query_area": 1200,
             "query_bhk": 2,
@@ -250,7 +250,7 @@
     {
       "label": "live LLM explanation uses previous result",
       "details": {
-        "reply": "**Previous model estimate: 95.94 Lac**\n\n**Property:** 2 BHK in Miyapur, 1200 sq.ft (Carpet).\n\nThe model estimate reflects patterns learned from historical listing data across the locality, while the comparable listings show a spread of advertised asking prices for similar two‑bedroom units with varying furnishing, balcony count, facing and transaction type. Because the comparables include both furnished and unfurnished homes, new and resale properties, and different balcony configurations, the average asking level can differ from the model’s prediction, which weighs all training examples together. Listing prices are advertised amounts, not confirmed sale transactions, and the sample size is limited, so a precise reason for the gap cannot be isolated from the supplied evidence alone.\n\n**Listing evidence:** 37 matching locality listings; median asking price ₹10,000,000; middle half of listings ₹7,900,000–₹10,700,000; median ₹9,892 per sq.ft.\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
+        "reply": "**Previous model estimate: 93.02 Lac**\n\n**Property:** 2 BHK in Miyapur, 1200 sq.ft (Carpet).\n\nThe model estimate reflects patterns learned from historical listing data across the locality, while the comparable listings shown represent a subset of advertised asking prices that vary in furnishing, balcony count, transaction type, and facing. Your unit is semi‑furnished with no balconies and marked as resale, whereas several comparables are fully furnished, have one to three balconies, or are new‑property listings, all of which can shift asking levels. The model does not isolate the impact of any single feature, and the comparables are not verified sale transactions, so a precise reason for the difference cannot be established from the supplied evidence alone.\n\n**Listing evidence:** 37 matching locality listings; median asking price ₹10,000,000; middle half of listings ₹7,900,000–₹10,700,000; median ₹9,892 per sq.ft.\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
         "prediction": null,
         "property": {
           "intent": "flat_purchase",
@@ -313,8 +313,8 @@
     {
       "label": "live LLM complete house request",
       "details": {
-        "reply": "**Model estimate: 2.49 Cr**\n\n**Property:** 3 BHK in Kukatpally, 1800 sq.ft (Super).\n\nThe model estimate for this three‑bedroom, semi‑furnished, east‑facing resale house in Kukatpally differs from the limited local listing sample, which shows only two comparable advertisements with a narrow price band. The broader set of eight comparables drawn from other Hyderabad localities spans a wide range of asking prices per square foot, reflecting differences in furnishing, facing, bathroom count and neighbourhood dynamics that are not fully captured by the model. Because the evidence consists solely of historical advertised asking prices rather than confirmed transactions, and because key attributes such as floor level, exact age and amenities are missing for many comparables, a precise like‑for‑like comparison cannot be established. The model output should therefore be treated as an indicative reference, and any decision should incorporate a physical inspection, legal verification and current market advice.\n\n**Listing evidence:** 2 matching locality listings; median asking price ₹32,500,000; middle half of listings ₹31,250,000–₹33,750,000; median ₹18,010 per sq.ft.\n\nSome comparable listings come from other localities because local matches were limited.\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
-        "prediction": "2.49 Cr",
+        "reply": "**Model estimate: 3.98 Cr**\n\n**Property:** 3 BHK in Kukatpally, 1800 sq.ft (Super).\n\nThe model estimate for this Kukatpally house is notably higher than the median asking price observed for similar three‑bedroom, super‑area listings in the same locality, and it also exceeds most of the comparable asking prices from other neighborhoods that share the same size and bedroom count. Those comparables show a wide spread in per‑square‑foot asking rates, reflecting differences in furnishing, facing, and bathroom count that are not fully captured by the model. Because the evidence consists only of advertised asking prices — not confirmed sale transactions — and the comparable set is limited to a handful of listings, a precise, definitive comparison cannot be established. The model’s output should therefore be treated as an indicative reference rather than a validated market value.\n\n**Listing evidence:** 2 matching locality listings; median asking price ₹32,500,000; middle half of listings ₹31,250,000–₹33,750,000; median ₹18,010 per sq.ft.\n\nSome comparable listings come from other localities because local matches were limited.\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
+        "prediction": "3.98 Cr",
         "property": {
           "intent": "house_purchase",
           "area": 1800,
@@ -340,7 +340,7 @@
         "state": {
           "stage": "completed",
           "prediction_status": "completed",
-          "previous_prediction": "2.49 Cr",
+          "previous_prediction": "3.98 Cr",
           "required_fields": {
             "query_area": 1800,
             "query_bhk": 3,
@@ -367,7 +367,7 @@
     {
       "label": "live LLM complete rental request",
       "details": {
-        "reply": "**Model estimate: ₹32,298**\n\n**Property:** 2 BHK in Gachibowli, 1200 sq.ft (Super).\n\nThe model estimate for this semi‑furnished, two‑bedroom unit on the third floor of a five‑storey building falls below the median asking rent observed across recent Gachibowli listings. The comparable set shows a wide spread of advertised rents, with several semi‑furnished apartments of similar size and floor level quoting substantially higher amounts, while a few furnished or higher‑floor units sit at the upper end. Differences in furnishing level, balcony count, floor height, and view attributes likely contribute to the variation, but the available data does not isolate the impact of any single feature. Because the comparables are historical advertised prices rather than confirmed transactions, and because the sample size is limited, a precise benchmark cannot be established from the supplied evidence alone.\n\n**Listing evidence:** 26 matching locality listings; median monthly rent ₹51,500; middle half of listings ₹45,250–₹60,000; median ₹40 per sq.ft per month.\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
+        "reply": "**Model estimate: ₹32,298**\n\n**Property:** 2 BHK in Gachibowli, 1200 sq.ft (Super).\n\nThe estimate uses the supplied property details and the trained valuation model. Advertised listings provide context; they do not establish the final negotiated price.\n\n**Listing evidence:** 26 matching locality listings; median monthly rent ₹51,500; middle half of listings ₹45,250–₹60,000; median ₹40 per sq.ft per month.\n\nThis is a model estimate, not a certified appraisal or guaranteed transaction price. Listing data may be historical. Actual prices vary with condition, amenities and negotiations.",
         "prediction": "₹32,298",
         "property": {
           "intent": "rent",

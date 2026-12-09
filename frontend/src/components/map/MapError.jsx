@@ -1,12 +1,12 @@
 import React from 'react';
-import { AlertCircle, MapPinOff } from 'lucide-react';
+import { MapPinOff } from 'lucide-react';
 
 export default function MapError({ message = 'Unable to load geographical map.', locality }) {
   return (
     <div
       style={{
         width: '100%',
-        padding: '16px 20px',
+        padding: '14px 18px',
         borderRadius: '12px',
         background: '#171717',
         border: '1px solid #292929',
@@ -18,10 +18,10 @@ export default function MapError({ message = 'Unable to load geographical map.',
     >
       <div
         style={{
-          width: '38px',
-          height: '38px',
-          borderRadius: '10px',
-          background: 'rgba(239, 68, 68, 0.15)',
+          width: '36px',
+          height: '36px',
+          borderRadius: '8px',
+          background: 'rgba(239, 68, 68, 0.12)',
           border: '1px solid rgba(239, 68, 68, 0.3)',
           display: 'flex',
           alignItems: 'center',
@@ -30,14 +30,14 @@ export default function MapError({ message = 'Unable to load geographical map.',
           color: '#EF4444'
         }}
       >
-        <MapPinOff size={20} />
+        <MapPinOff size={18} />
       </div>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: '13px', fontWeight: 600, color: '#EF4444' }}>
           Map lookup unavailable {locality ? `for ${locality}` : ''}
         </div>
         <div style={{ fontSize: '12px', color: '#B3B3B3', marginTop: '2px' }}>
-          {message} Property price predictions and conversation flow remain fully functional.
+          {message} Property price predictions remain unaffected.
         </div>
       </div>
     </div>

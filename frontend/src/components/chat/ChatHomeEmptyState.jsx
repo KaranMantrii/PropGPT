@@ -1,42 +1,37 @@
 import React from 'react';
-import { 
-  Building, Building2, Home, Key, Sparkles, 
-  ArrowUpRight, TrendingUp, ShieldCheck 
+import {
+  Building, Building2, Home, Key, ArrowUpRight, MapPin
 } from 'lucide-react';
 
 const SUGGESTION_CARDS = [
   {
-    title: "3 BHK Flat in Kokapet 1800 sqft",
+    title: "3 BHK Flat in Kokapet, 1,800 sq.ft",
     tag: "Flat Purchase",
-    description: "Estimate a flat purchase price and review available comparable listings.",
-    metric: "Ask for an estimate",
+    description: "Estimate purchase fair value with surrounding micro-market amenities.",
     corridor: "Kokapet",
     icon: Building,
     prompt: "I want to evaluate a 3 BHK flat in Kokapet around 1800 sq ft, resale property"
   },
   {
-    title: "2 BHK Flat in Kukatpally Resale 1200 sqft",
-    tag: "Resale Yield",
-    description: "Value a resale flat using its area, bedrooms and available property details.",
-    metric: "Ask for an estimate",
+    title: "2 BHK Resale Flat in Kukatpally, 1,200 sq.ft",
+    tag: "Resale Flat",
+    description: "Value a semi-furnished resale apartment with comparable listing metrics.",
     corridor: "Kukatpally",
     icon: Building2,
     prompt: "Estimate price of a 2 BHK flat in Kukatpally resale 1200 sq ft semi-furnished"
   },
   {
-    title: "4 BHK Independent Villa in Jubilee Hills 3200 sqft",
-    tag: "Luxury Corridor",
-    description: "Estimate an independent house purchase price with the house valuation model.",
-    metric: "Ask for an estimate",
+    title: "4 BHK Villa in Jubilee Hills, 3,200 sq.ft",
+    tag: "Independent House",
+    description: "Run the independent house valuation model across luxury west Hyderabad.",
     corridor: "Jubilee Hills",
     icon: Home,
     prompt: "What is the valuation of a 4 BHK independent house in Jubilee Hills 3200 sq ft?"
   },
   {
-    title: "2 BHK Rental in Gachibowli Furnished 1350 sqft",
-    tag: "IT Corridor Rental",
-    description: "Estimate monthly rent and compare advertised rental listings where available.",
-    metric: "Ask for monthly rent",
+    title: "2 BHK Furnished Rental in Gachibowli, 1,350 sq.ft",
+    tag: "Monthly Rental",
+    description: "Predict expected monthly rent and inspect nearby transit and offices.",
     corridor: "Gachibowli",
     icon: Key,
     prompt: "Looking for 2 BHK rental in Gachibowli furnished 1350 sq ft monthly rent estimate"
@@ -46,182 +41,121 @@ const SUGGESTION_CARDS = [
 export default function ChatHomeEmptyState({ onSelectPrompt }) {
   return (
     <div style={{
-      maxWidth: '820px',
+      maxWidth: '760px',
       margin: '0 auto',
-      padding: '24px 16px 20px',
+      padding: '16px 8px',
       display: 'flex',
       flexDirection: 'column',
-      alignItems: 'center',
-      textAlign: 'center',
+      alignItems: 'flex-start',
+      textAlign: 'left',
       userSelect: 'none'
     }}>
-      {/* Top Status Pill */}
+      {/* Editorial Eyebrow */}
       <div style={{
         display: 'inline-flex',
         alignItems: 'center',
         gap: '8px',
-        padding: '5px 14px',
-        borderRadius: '9999px',
-        background: '#171717',
-        border: '1px solid #292929',
-        boxShadow: '0 0 20px rgba(0, 0, 0, 0.5)',
-        marginBottom: '22px'
+        marginBottom: '12px'
       }}>
-        <Sparkles size={14} color="#FF1744" />
-        <span style={{ fontSize: '12px', fontWeight: 500, color: '#F5F5F5' }}>
-          PropGPT Hyderabad Real Estate Engine
-        </span>
-        <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#777777' }} />
-        <span style={{ fontSize: '12px', fontWeight: 700, color: '#FF1744' }}>
-          Flats · Houses · Rentals
-        </span>
-      </div>
-
-      {/* Emblem / Ring */}
-      <div style={{ position: 'relative', marginBottom: '18px' }}>
-        <div style={{
-          position: 'absolute',
-          inset: '-8px',
-          borderRadius: '24px',
-          background: 'linear-gradient(135deg, #FF1744 0%, #B00035 50%, #6A003F 100%)',
-          filter: 'blur(22px)',
-          opacity: 0.28
+        <span style={{
+          width: '6px',
+          height: '6px',
+          borderRadius: '50%',
+          background: '#FF1744'
         }} />
-        <div style={{
-          position: 'relative',
-          width: '68px',
-          height: '68px',
-          borderRadius: '20px',
-          background: '#171717',
-          border: '1px solid #292929',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.6)'
+        <span style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: '11px',
+          fontWeight: 500,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          color: '#B3B3B3'
         }}>
-          <Building2 size={32} color="#FF1744" />
-          <div style={{
-            position: 'absolute',
-            bottom: '-4px',
-            right: '-4px',
-            width: '24px',
-            height: '24px',
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, #FF1744 0%, #B00035 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 0 10px rgba(255, 23, 68, 0.5)'
-          }}>
-            <Sparkles size={13} color="#FFFFFF" />
-          </div>
-        </div>
+          Hyderabad Residential Intelligence
+        </span>
       </div>
 
       {/* Main Headline */}
       <h1 style={{
-        fontFamily: "'Plus Jakarta Sans', sans-serif",
-        fontSize: '28px',
-        fontWeight: 800,
-        letterSpacing: '-0.025em',
-        lineHeight: 1.25,
+        fontFamily: 'var(--font-heading)',
+        fontSize: 'clamp(24px, 3.2vw, 32px)',
+        fontWeight: 700,
+        letterSpacing: '-0.03em',
+        lineHeight: 1.2,
         color: '#F5F5F5',
-        maxWidth: '640px',
+        maxWidth: '620px',
         marginBottom: '10px'
       }}>
-        What <span className="shimmer-text">Hyderabad property</span> would you like to value today?
+        Fair-market valuations for <span className="accent-headline">Hyderabad real estate</span>.
       </h1>
 
-      {/* Subtext */}
+      {/* Concise Subtext */}
       <p style={{
         fontSize: '14px',
         color: '#B3B3B3',
         maxWidth: '560px',
-        lineHeight: 1.6,
+        lineHeight: 1.55,
         marginBottom: '26px'
       }}>
-        Describe a property by text or voice. PropGPT uses trained models for estimates and listing datasets for market context.
+        Describe a flat, independent villa, or rental by text or voice. Estimates are computed by trained pricing models paired with comparable listing evidence and a 3 km amenity map.
       </p>
 
-      {/* 2x2 Bento Suggestion Cards */}
+      {/* 2x2 Prompt Cards */}
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-        gap: '14px',
-        width: '100%',
-        textAlign: 'left'
+        gap: '12px',
+        width: '100%'
       }}>
         {SUGGESTION_CARDS.map((card, idx) => {
           const Icon = card.icon;
           return (
-            <div
+            <button
               key={idx}
+              type="button"
               onClick={() => onSelectPrompt(card.prompt)}
-              className="glass-card-interactive"
+              className="surface-card-interactive"
               style={{
                 padding: '16px 18px',
                 cursor: 'pointer',
-                position: 'relative',
-                overflow: 'hidden',
+                textAlign: 'left',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                background: '#171717',
-                border: '1px solid #292929'
+                gap: '12px'
               }}
             >
-              {/* Subtle top edge accent */}
-              <div style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: '1px',
-                background: 'linear-gradient(90deg, transparent, rgba(255, 23, 68, 0.25), transparent)'
-              }} />
-
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '8px',
-                      background: 'rgba(255, 23, 68, 0.1)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#FF1744'
-                    }}>
-                      <Icon size={16} />
-                    </div>
+                    <Icon size={15} color="#FF1744" />
                     <span style={{
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      padding: '2px 8px',
-                      borderRadius: '9999px',
-                      background: '#1C1C1C',
-                      color: '#B3B3B3',
-                      border: '1px solid #292929'
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '10.5px',
+                      fontWeight: 500,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                      color: '#B3B3B3'
                     }}>
                       {card.tag}
                     </span>
                   </div>
-                  <ArrowUpRight size={15} color="#777777" />
+                  <ArrowUpRight size={14} color="#777777" />
                 </div>
 
                 <div style={{
+                  fontFamily: 'var(--font-heading)',
                   fontSize: '14px',
                   fontWeight: 600,
                   color: '#F5F5F5',
-                  marginBottom: '6px'
+                  marginBottom: '4px'
                 }}>
                   {card.title}
                 </div>
 
                 <p style={{
-                  fontSize: '12px',
-                  color: '#B3B3B3',
+                  fontSize: '12.5px',
+                  color: '#777777',
                   lineHeight: 1.45,
                   margin: 0
                 }}>
@@ -230,7 +164,6 @@ export default function ChatHomeEmptyState({ onSelectPrompt }) {
               </div>
 
               <div style={{
-                marginTop: '12px',
                 paddingTop: '10px',
                 borderTop: '1px solid #292929',
                 display: 'flex',
@@ -238,14 +171,15 @@ export default function ChatHomeEmptyState({ onSelectPrompt }) {
                 justifyContent: 'space-between',
                 fontSize: '11px'
               }}>
-                <span style={{ color: '#777777', fontFamily: 'monospace' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#B3B3B3', fontFamily: 'var(--font-mono)' }}>
+                  <MapPin size={11} color="#777777" />
                   {card.corridor}
                 </span>
                 <span style={{ color: '#FF1744', fontWeight: 600 }}>
-                  {card.metric}
+                  Run valuation
                 </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

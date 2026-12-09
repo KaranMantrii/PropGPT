@@ -1,6 +1,11 @@
 
 # PropGPT - NVIDIA Nemotron LLM Client
 
+.ca_bundle <- Sys.getenv("CURL_CA_BUNDLE", "")
+if (nzchar(.ca_bundle) && file.exists(.ca_bundle) && !nzchar(Sys.getenv("CURL_SSL_BACKEND", ""))) {
+  Sys.setenv(CURL_SSL_BACKEND = "openssl")
+}
+
 library(httr2)
 library(jsonlite)
 # NVIDIA API configuration

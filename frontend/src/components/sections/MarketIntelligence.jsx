@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TrendingUp, ArrowUpRight, Building2, MapPin, Search } from 'lucide-react';
+import { TrendingUp, ArrowUpRight, Search } from 'lucide-react';
 import { formatNumberIN } from '../../utils/formatters';
 
 const MARKET_DATA = [

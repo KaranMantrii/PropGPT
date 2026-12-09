@@ -3,29 +3,50 @@
  * Centralized API client connecting React frontend to the R Plumber backend (:8000)
  */
 
-import { getPreferences } from './chatStorage.js';
-
 export function getApiBaseUrl(override) {
-  return (override || import.meta.env?.VITE_PLUMBER_API_URL || getPreferences().backendUrl || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+  return (override || import.meta.env?.VITE_PLUMBER_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
 }
 
 // Accept older Plumber servers as well as the scalar JSON contract.
 export function normalizeApiResponse(data) {
-  const scalarKeys = new Set(['status', 'service', 'reply', 'message', 'prediction', 'predicted_price',
+  const scalarKeys = new Set([
+    'status', 'service', 'reply', 'message', 'prediction', 'predicted_price',
     'prediction_type', 'intent', 'error', 'details', 'success', 'prediction_success', 'ready_for_prediction', 'session_id',
     'area', 'bhk', 'locality', 'furnishing', 'transaction', 'area_source', 'bathroom', 'balcony',
     'ownership', 'facing', 'buy_floor', 'total_floors', 'currency', 'period',
     'lat', 'lng', 'radius', 'name', 'category', 'type', 'distance_m', 'id',
-    'total', 'healthcare', 'education', 'transportation', 'shopping', 'recreation', 'display_name']);
+    'total', 'healthcare', 'education', 'transportation', 'shopping', 'recreation', 'display_name'
+  ]);
   function visit(value, key) {
     if (Array.isArray(value)) {
       if (scalarKeys.has(key) && value.length === 1) return visit(value[0], key);
       return value.map(item => visit(item));
     }
-    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, visit(v, k)]));
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, visit(v, k)]));
+    }
     return value;
   }
   return visit(data);
+}
+
+async function parseResponseBody(res) {
+  if (typeof res.json === 'function') {
+    try {
+      return normalizeApiResponse(await res.json());
+    } catch {
+      return {};
+    }
+  }
+  if (typeof res.text === 'function') {
+    try {
+      const text = await res.text();
+      return text ? normalizeApiResponse(JSON.parse(text)) : {};
+    } catch {
+      return {};
+    }
+  }
+  return {};
 }
 
 async function request(path, options = {}, override) {
@@ -37,8 +58,8 @@ async function request(path, options = {}, override) {
     try {
       res = await fetch(`${baseUrl}${path}`, { ...options, signal: controller.signal });
     } catch (fetchErr) {
-      // If direct fetch fails (e.g. CORS policy or network resolution error)
-      // and no explicit override was passed, retry using the same-origin relative path (Vite proxy)
+      // If direct fetch fails (e.g. CORS policy or host resolution error)
+      // retry using the same-origin relative path (Vite dev proxy)
       if (fetchErr instanceof TypeError && baseUrl && !override && typeof window !== 'undefined') {
         try {
           res = await fetch(path, { ...options, signal: controller.signal });
@@ -49,14 +70,22 @@ async function request(path, options = {}, override) {
         throw fetchErr;
       }
     }
-    const data = normalizeApiResponse(await res.json());
-    if (!res.ok) throw new Error(data.error || data.reply || 'The request could not be completed. Please try again.');
+    const data = await parseResponseBody(res);
+    if (!res.ok) {
+      throw new Error(data.error || data.reply || 'The request could not be completed. Please try again.');
+    }
     return data;
   } catch (err) {
-    if (err.name === 'AbortError') throw new Error('The valuation service took too long to respond. Please try again.');
-    if (err instanceof TypeError) throw new Error('Cannot connect to the valuation service. Check the backend connection in Settings.');
+    if (err.name === 'AbortError') {
+      throw new Error('The valuation service took too long to respond. Please try again.');
+    }
+    if (err instanceof TypeError) {
+      throw new Error('Unable to reach the valuation server. Ensure the backend service is running on port 8000.');
+    }
     throw err;
-  } finally { clearTimeout(timer); }
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function checkHealth(override) {
@@ -89,7 +118,6 @@ export async function predictFlat(payload) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });
-
 }
 
 export async function predictHouse(payload) {
@@ -114,7 +142,6 @@ export async function predictHouse(payload) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });
-
 }
 
 export async function predictRent(payload) {
@@ -136,7 +163,6 @@ export async function predictRent(payload) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
   });
-
 }
 
 export async function sendChatMessage(sessionId, message) {
@@ -148,5 +174,4 @@ export async function sendChatMessage(sessionId, message) {
       message: message
     })
   });
-
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, MapPin, ArrowRight, ShieldCheck, Zap, TrendingUp, Cpu } from 'lucide-react';
+import { Sparkles, MapPin, ArrowRight, ShieldCheck, Zap, Cpu } from 'lucide-react';
 
 const SUGGESTIONS = [
   {
@@ -28,7 +28,7 @@ const SUGGESTIONS = [
   }
 ];
 
-export default function HeroSection({ onSelectPrompt, onExploreForm }) {
+export default function HeroSection({ onSelectPrompt }) {
   return (
     <div style={{
       position: 'relative',

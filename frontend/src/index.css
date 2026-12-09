@@ -1,65 +1,44 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
-  /* PropGPT Complete Colour Palette */
-
   /* 1. Brand Colours */
-  --brand-primary: #FF1744;     /* Crimson Red: Primary buttons, active navigation, important highlights */
-  --brand-secondary: #B00035;   /* Ruby: Gradients, hover states, aurora effects */
-  --brand-tertiary: #6A003F;    /* Burgundy: Atmospheric backgrounds and subtle decorative accents */
+  --brand-primary: #FF1744;
+  --brand-secondary: #B00035;
+  --brand-tertiary: #6A003F;
 
   /* 2. Background and Surfaces */
-  --bg-main: #080808;           /* Main background */
-  --bg-sidebar: #0D0D0D;        /* Sidebar */
-  --bg-chat: #111111;           /* Chat surface */
-  --bg-card: #171717;           /* Cards */
-  --bg-input: #1C1C1C;          /* Input background */
-  --border-subtle: #292929;     /* Borders */
-  --border-glass: #292929;
-  --border-primary: rgba(255, 23, 68, 0.35);
+  --bg-main: #080808;
+  --bg-sidebar: #0D0D0D;
+  --bg-chat: #111111;
+  --bg-card: #171717;
+  --bg-input: #1C1C1C;
+  --border-subtle: #292929;
+  --border-hover: #3A3A3A;
+  --border-primary: rgba(255, 23, 68, 0.38);
   --border-focus: #FF1744;
-
-  /* Aliases for compatibility */
-  --bg-canvas: #080808;
-  --bg-surface: #0D0D0D;
-  --bg-surface-low: #111111;
-  --bg-surface-container: #171717;
-  --bg-surface-high: #1C1C1C;
-  --bg-surface-highest: #242424;
-  --bg-glass: rgba(23, 23, 23, 0.92);
-  --bg-glass-elevated: rgba(28, 28, 28, 0.95);
 
   /* 3. Text Colours */
   --text-primary: #F5F5F5;
   --text-secondary: #B3B3B3;
   --text-muted: #777777;
-  --text-dim: #777777;
   --text-disabled: #525252;
 
-  /* 4. Semantic Colours (for information & status, not branding) */
-  --semantic-success: #22C55E;  /* Green: Success / good valuation indicator */
-  --semantic-warning: #F59E0B;  /* Amber: Warning / moderate risk */
-  --semantic-error: #EF4444;    /* Red: Error / failed request */
-  --semantic-info: #3B82F6;     /* Blue: Informational */
+  /* 4. Semantic Colours */
+  --semantic-success: #22C55E;
+  --semantic-warning: #F59E0B;
+  --semantic-error: #EF4444;
+  --semantic-info: #3B82F6;
 
-  /* Gradients & Glows */
-  --gradient-primary: linear-gradient(135deg, #FF1744 0%, #B00035 100%);
-  --gradient-secondary: linear-gradient(135deg, #B00035 0%, #6A003F 100%);
-  --gradient-shimmer: linear-gradient(135deg, #FFFFFF 0%, #FFA8BA 50%, #FF1744 100%);
-  --gradient-card-top: linear-gradient(90deg, transparent, rgba(255, 23, 68, 0.35), transparent);
-  --shadow-primary-glow: 0 0 20px rgba(255, 23, 68, 0.25);
-
-  /* Fonts */
-  --font-heading: 'Plus Jakarta Sans', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  /* Typography */
+  --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Sizing & Radius */
   --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-lg: 16px;
   --radius-full: 9999px;
 }
 
@@ -73,9 +52,11 @@ body {
   background-color: var(--bg-main);
   color: var(--text-primary);
   font-family: var(--font-body);
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.55;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -83,6 +64,10 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--text-primary);
+}
+
+button, input, select, textarea {
+  font-family: inherit;
 }
 
 /* Custom Scrollbar */
@@ -98,120 +83,111 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 23, 68, 0.35);
+  background: #404040;
 }
 
-/* Shimmer gradient text */
-.shimmer-text {
-  background: var(--gradient-shimmer);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* Editorial Highlight Text */
+.accent-headline {
+  color: var(--brand-primary);
 }
 
-.gradient-text-primary {
-  background: linear-gradient(135deg, #FFFFFF 0%, #FFA8BA 50%, #FF1744 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Glassmorphism Classes */
-.glass-panel {
+/* Surface Cards */
+.surface-card {
   background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7);
-}
-
-.glass-card-interactive {
-  background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
 }
 
-.glass-card-interactive:hover {
+.surface-card-interactive {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.surface-card-interactive:hover {
   background: var(--bg-input);
-  border-color: rgba(255, 23, 68, 0.35);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7), 0 0 20px -4px rgba(255, 23, 68, 0.2);
+  border-color: rgba(255, 23, 68, 0.45);
+  transform: translateY(-1px);
 }
 
-/* Primary Gradient Button (Crimson Red) */
-.btn-gradient {
-  background: var(--gradient-primary);
+/* Primary Action Button */
+.btn-primary {
+  background: var(--brand-primary);
   color: #FFFFFF;
   font-family: var(--font-heading);
   font-weight: 600;
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: var(--shadow-primary-glow);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
   text-decoration: none;
 }
 
-.btn-gradient:hover {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
-  box-shadow: 0 0 26px rgba(255, 23, 68, 0.45);
+.btn-primary:hover:not(:disabled) {
+  background: var(--brand-secondary);
 }
 
-.btn-gradient:active {
-  transform: translateY(0);
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
-.btn-glass {
-  background: rgba(255, 255, 255, 0.03);
+.btn-secondary {
+  background: var(--bg-input);
   color: var(--text-primary);
-  font-family: var(--font-heading);
+  font-family: var(--font-body);
   font-weight: 500;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: all 0.2s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
-.btn-glass:hover {
-  background: var(--bg-input);
-  border-color: rgba(255, 255, 255, 0.15);
+.btn-secondary:hover:not(:disabled) {
+  background: #242424;
+  border-color: var(--border-hover);
   color: #FFFFFF;
 }
 
 /* Tabular Numerics for Real Estate Prices */
 .numeric-display {
   font-family: var(--font-heading);
-  font-feature-settings: "tnum" 1, "cv05" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sidebar Hover Reveal for Row Actions */
+.session-row .session-row-actions {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.session-row:hover .session-row-actions,
+.session-row.is-active .session-row-actions {
+  opacity: 1;
 }
 
 /* Animations */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes pulseSlow {
+@keyframes pulseGlow {
   0%, 100% { transform: scale(1); opacity: 0.35; }
-  50% { transform: scale(1.08); opacity: 0.65; }
-}
-
-.animate-pulse-glow {
-  animation: pulseSlow 5s ease-in-out infinite;
+  50% { transform: scale(1.25); opacity: 0.85; }
 }
 
 @keyframes spin {
@@ -225,7 +201,7 @@ h1, h2, h3, h4, h5, h6 {
 /* Leaflet Dark Mode Custom Styles */
 .propgpt-map-container .leaflet-container {
   background-color: var(--bg-main) !important;
-  font-family: var(--font-body, 'Inter', sans-serif) !important;
+  font-family: var(--font-body) !important;
 }
 
 /* Dark theme filter for official OpenStreetMap tiles (100% Free & Open Source, No API Key Required) */
@@ -238,14 +214,13 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary) !important;
   border: 1px solid var(--border-subtle) !important;
   border-radius: 10px !important;
-  backdrop-filter: blur(12px) !important;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75) !important;
   padding: 2px !important;
 }
 
 .propgpt-map-container .leaflet-popup-content {
   margin: 10px 12px !important;
-  line-height: 1.4 !important;
+  line-height: 1.45 !important;
 }
 
 .propgpt-map-container .leaflet-popup-tip {
@@ -266,7 +241,7 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid var(--border-subtle) !important;
   border-radius: 8px !important;
   overflow: hidden !important;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5) !important;
 }
 
 .propgpt-map-container .leaflet-control-zoom a {
@@ -281,7 +256,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .propgpt-map-container .leaflet-control-attribution {
-  background: rgba(8, 8, 8, 0.85) !important;
+  background: rgba(8, 8, 8, 0.88) !important;
   color: var(--text-muted) !important;
   font-size: 10px !important;
 }

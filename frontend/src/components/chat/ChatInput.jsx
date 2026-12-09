@@ -1,16 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  ArrowUp, Mic, MicOff, Paperclip, MapPin, ChevronDown,
-  AlertCircle, FileText
+  ArrowUp, Mic, MicOff, MapPin, ChevronDown, AlertCircle
 } from 'lucide-react';
 import { FEATURED_LOCALITIES } from '../../constants/localities';
 import { createSpeechSession } from '../../services/speechRecognition';
-import { getPreferences } from '../../services/chatStorage';
 
 export default function ChatInput({
   onSendMessage,
   isLoading,
-  placeholder = "Ask PropGPT anything about Hyderabad property prices, yields or land rates..."
+  placeholder = "Describe a property (e.g. 3 BHK flat in Gachibowli, 1650 sqft)..."
 }) {
   const [input, setInput] = useState('');
   const [interimText, setInterimText] = useState('');
@@ -18,13 +16,12 @@ export default function ChatInput({
   const [speechError, setSpeechError] = useState(null);
   const [selectedLocality, setSelectedLocality] = useState('');
   const [showLocalityMenu, setShowLocalityMenu] = useState(false);
-  const [attachedDoc, setAttachedDoc] = useState(null);
+  const [isFocused, setIsFocused] = useState(false);
 
   const textareaRef = useRef(null);
   const recognitionRef = useRef(null);
-  const fileInputRef = useRef(null);
+  const localityWrapperRef = useRef(null);
 
-  // Auto-resize textarea
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
@@ -32,7 +29,6 @@ export default function ChatInput({
     }
   }, [input, interimText]);
 
-  // Clean up speech recognition on unmount
   useEffect(() => {
     return () => {
       if (recognitionRef.current) {
@@ -42,18 +38,25 @@ export default function ChatInput({
     };
   }, []);
 
+  useEffect(() => {
+    if (!showLocalityMenu) return;
+    const handleOutside = (e) => {
+      if (localityWrapperRef.current && !localityWrapperRef.current.contains(e.target)) {
+        setShowLocalityMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [showLocalityMenu]);
+
   const handleSubmit = (e) => {
     if (e) e.preventDefault();
     let textToSend = (input + (interimText ? ' ' + interimText : '')).trim();
-    if (!textToSend && !attachedDoc) return;
+    if (!textToSend) return;
     if (isLoading) return;
 
     if (selectedLocality && !textToSend.toLowerCase().includes(selectedLocality.toLowerCase())) {
       textToSend = `[Locality: ${selectedLocality}] ${textToSend}`;
-    }
-
-    if (attachedDoc) {
-      textToSend = `[Attached Document: ${attachedDoc.name}] ${textToSend}`;
     }
 
     if (recognitionRef.current) {
@@ -65,7 +68,6 @@ export default function ChatInput({
     onSendMessage(textToSend);
     setInput('');
     setInterimText('');
-    setAttachedDoc(null);
     setSpeechError(null);
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
@@ -79,11 +81,10 @@ export default function ChatInput({
     }
   };
 
-  // Web Speech API Voice Recognition (en-IN)
   const toggleListening = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      setSpeechError("Speech recognition is not supported in this browser. Please use Chrome, Edge, or type your message.");
+      setSpeechError("Voice input is not supported in this browser. Try Chrome or Edge.");
       setTimeout(() => setSpeechError(null), 5000);
       return;
     }
@@ -116,35 +117,26 @@ export default function ChatInput({
       recognitionRef.current = session;
       session.start();
       setIsListening(true);
-    } catch (e) {
-      console.warn("Speech init failed:", e);
-      setSpeechError("Unable to initialize microphone. Check permissions.");
+    } catch {
+      setSpeechError("Unable to start microphone. Please check browser permissions.");
       setIsListening(false);
       setTimeout(() => setSpeechError(null), 5000);
     }
   };
 
-  // Simulated Document attachment upload
-  const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setAttachedDoc({ name: file.name, size: file.size });
-    }
-  };
-
   const displayValue = input + (interimText ? (input ? ' ' : '') + interimText : '');
+  const canSend = Boolean((input.trim() || interimText.trim()) && !isLoading);
 
   return (
-    <div style={{ maxWidth: '820px', margin: '0 auto', width: '100%' }}>
-      {/* Voice Error Notification Banner */}
+    <div style={{ maxWidth: '780px', margin: '0 auto', width: '100%' }}>
       {speechError && (
         <div style={{
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          background: 'rgba(239, 68, 68, 0.15)',
-          border: '1px solid #EF4444',
-          borderRadius: '10px',
+          background: 'rgba(239, 68, 68, 0.12)',
+          border: '1px solid rgba(239, 68, 68, 0.35)',
+          borderRadius: '8px',
           padding: '8px 12px',
           marginBottom: '8px',
           color: '#F5F5F5',
@@ -155,89 +147,92 @@ export default function ChatInput({
         </div>
       )}
 
-      {/* Main Composer Container (Input background #1C1C1C, Borders #292929) */}
+      {/* Composer Surface */}
       <div style={{
         background: '#1C1C1C',
-        border: '1px solid #292929',
-        borderRadius: '20px',
-        padding: '10px 14px',
-        boxShadow: '0 16px 40px -10px rgba(0, 0, 0, 0.7)',
-        transition: 'all 0.2s ease',
+        border: `1px solid ${isFocused ? 'rgba(255, 23, 68, 0.55)' : '#292929'}`,
+        borderRadius: '14px',
+        padding: '10px 12px 10px 14px',
+        boxShadow: '0 12px 32px rgba(0, 0, 0, 0.5)',
+        transition: 'border-color 0.16s ease',
         display: 'flex',
         flexDirection: 'column',
         gap: '8px'
       }}>
-        {/* Top Control Bar: Locality Chip + Doc attachment chip */}
+        {/* Prompt Input */}
+        <textarea
+          ref={textareaRef}
+          rows={1}
+          value={displayValue}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          onChange={(e) => {
+            recognitionRef.current?.dispose();
+            recognitionRef.current = null;
+            setIsListening(false);
+            setInterimText('');
+            setInput(e.target.value);
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          style={{
+            width: '100%',
+            background: 'transparent',
+            border: 'none',
+            outline: 'none',
+            color: '#F5F5F5',
+            fontSize: '14px',
+            lineHeight: 1.5,
+            resize: 'none',
+            maxHeight: '120px',
+            padding: '2px 0'
+          }}
+        />
+
+        {/* Bottom Controls Bar */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '6px'
+          gap: '8px'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', position: 'relative' }}>
-            {/* Locality Selector Dropdown Pill */}
+          {/* Locality Context Selector */}
+          <div ref={localityWrapperRef} style={{ position: 'relative' }}>
             <button
               type="button"
               onClick={() => setShowLocalityMenu(!showLocalityMenu)}
               style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '4px 10px',
-                borderRadius: '9999px',
+                gap: '5px',
+                padding: '4px 9px',
+                borderRadius: '6px',
                 background: selectedLocality ? 'rgba(255, 23, 68, 0.12)' : '#171717',
-                border: selectedLocality ? '1px solid rgba(255, 23, 68, 0.3)' : '1px solid #292929',
+                border: selectedLocality ? '1px solid rgba(255, 23, 68, 0.35)' : '1px solid #292929',
                 color: selectedLocality ? '#FF1744' : '#B3B3B3',
-                fontSize: '11px',
-                fontWeight: 600,
+                fontSize: '11.5px',
+                fontWeight: 500,
                 cursor: 'pointer'
               }}
             >
               <MapPin size={12} color={selectedLocality ? '#FF1744' : '#777777'} />
-              <span>{selectedLocality ? selectedLocality : 'Hyderabad All Micro-Markets'}</span>
+              <span>{selectedLocality || 'Hyderabad'}</span>
               <ChevronDown size={11} color="#777777" />
             </button>
 
-            {/* Attached Doc Badge */}
-            {attachedDoc && (
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-                background: 'rgba(255, 23, 68, 0.12)',
-                border: '1px solid rgba(255, 23, 68, 0.3)',
-                borderRadius: '9999px',
-                padding: '3px 8px',
-                fontSize: '11px',
-                color: '#FF1744'
-              }}>
-                <FileText size={11} />
-                <span>{attachedDoc.name}</span>
-                <button
-                  onClick={() => setAttachedDoc(null)}
-                  style={{ background: 'transparent', border: 'none', color: '#777777', cursor: 'pointer', padding: 0 }}
-                >
-                  ×
-                </button>
-              </div>
-            )}
-
-            {/* Locality Menu Flyout */}
             {showLocalityMenu && (
               <div
                 style={{
                   position: 'absolute',
-                  top: '100%',
+                  bottom: 'calc(100% + 6px)',
                   left: 0,
-                  marginTop: '6px',
                   background: '#171717',
                   border: '1px solid #292929',
-                  borderRadius: '12px',
-                  boxShadow: '0 10px 30px rgba(0,0,0,0.8)',
-                  padding: '8px',
+                  borderRadius: '10px',
+                  boxShadow: '0 12px 32px rgba(0, 0, 0, 0.85)',
+                  padding: '6px',
                   zIndex: 100,
-                  width: '240px',
+                  width: '230px',
                   maxHeight: '220px',
                   overflowY: 'auto'
                 }}
@@ -253,7 +248,7 @@ export default function ChatInput({
                     background: !selectedLocality ? 'rgba(255, 23, 68, 0.1)' : 'transparent'
                   }}
                 >
-                  All Hyderabad Micro-Markets
+                  All Hyderabad Localities
                 </div>
                 {FEATURED_LOCALITIES.map(loc => (
                   <div
@@ -279,172 +274,80 @@ export default function ChatInput({
             )}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#777777' }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22C55E' }} />
-            <span>Hyderabad listing datasets</span>
+          {/* Right Action Buttons: Voice + Send */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <button
+              type="button"
+              onClick={toggleListening}
+              title={isListening ? "Stop listening" : "Voice input (en-IN)"}
+              aria-label={isListening ? "Stop listening" : "Start voice input"}
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                background: isListening ? 'rgba(239, 68, 68, 0.18)' : '#171717',
+                border: isListening ? '1px solid #EF4444' : '1px solid #292929',
+                color: isListening ? '#EF4444' : '#B3B3B3',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                position: 'relative',
+                transition: 'all 0.15s'
+              }}
+            >
+              {isListening ? (
+                <>
+                  <MicOff size={15} />
+                  <span style={{
+                    position: 'absolute',
+                    top: '-2px',
+                    right: '-2px',
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '50%',
+                    background: '#EF4444',
+                    animation: 'pulseGlow 1s infinite'
+                  }} />
+                </>
+              ) : (
+                <Mic size={15} />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={!canSend}
+              aria-label="Send message"
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                background: canSend ? '#FF1744' : '#171717',
+                border: canSend ? '1px solid rgba(255, 255, 255, 0.12)' : '1px solid #292929',
+                color: canSend ? '#FFFFFF' : '#525252',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: canSend ? 'pointer' : 'not-allowed',
+                transition: 'all 0.15s'
+              }}
+            >
+              <ArrowUp size={16} />
+            </button>
           </div>
-        </div>
-
-        {/* Textarea & Buttons Row */}
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px' }}>
-          {/* Document Attachment Button */}
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileUpload}
-            style={{ display: 'none' }}
-            accept=".pdf,.png,.jpg,.jpeg,.dwg"
-          />
-          <button
-            type="button"
-            onClick={() => setSpeechError('Document analysis is not available. Please type or speak the property details.')}
-            title="Document analysis is not available"
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              background: '#171717',
-              border: '1px solid #292929',
-              color: '#777777',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              flexShrink: 0,
-              transition: 'all 0.2s'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#292929';
-              e.currentTarget.style.color = '#F5F5F5';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = '#171717';
-              e.currentTarget.style.color = '#777777';
-            }}
-          >
-            <Paperclip size={16} />
-          </button>
-
-          {/* Text Input */}
-          <textarea
-            ref={textareaRef}
-            rows={1}
-            value={displayValue}
-            onChange={(e) => {
-              recognitionRef.current?.dispose();
-              recognitionRef.current = null;
-              setIsListening(false);
-              setInterimText('');
-              setInput(e.target.value);
-            }}
-            onKeyDown={handleKeyDown}
-            placeholder={placeholder}
-            style={{
-              flex: 1,
-              background: 'transparent',
-              border: 'none',
-              outline: 'none',
-              color: '#F5F5F5',
-              fontSize: '14px',
-              lineHeight: 1.5,
-              resize: 'none',
-              maxHeight: '120px',
-              fontFamily: "'Inter', sans-serif",
-              padding: '6px 4px'
-            }}
-          />
-
-          {/* Voice Microphone Button */}
-          <button
-            type="button"
-            onClick={toggleListening}
-            title={isListening ? "Listening... Click to stop" : "Speak using Indian English voice (en-IN)"}
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              background: isListening ? 'rgba(239, 68, 68, 0.2)' : '#171717',
-              border: isListening ? '1px solid #EF4444' : '1px solid #292929',
-              color: isListening ? '#EF4444' : '#777777',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              flexShrink: 0,
-              position: 'relative',
-              transition: 'all 0.2s'
-            }}
-            onMouseEnter={(e) => {
-              if (!isListening) {
-                e.currentTarget.style.background = '#292929';
-                e.currentTarget.style.color = '#F5F5F5';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (!isListening) {
-                e.currentTarget.style.background = '#171717';
-                e.currentTarget.style.color = '#777777';
-              }
-            }}
-          >
-            {isListening ? (
-              <>
-                <MicOff size={16} />
-                <span style={{
-                  position: 'absolute',
-                  top: '-2px',
-                  right: '-2px',
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                  background: '#EF4444',
-                  animation: 'pulseGlow 1s infinite'
-                }} />
-              </>
-            ) : (
-              <Mic size={16} />
-            )}
-          </button>
-
-          {/* Submit Arrow Button (Primary Crimson Red) */}
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={(!input.trim() && !interimText.trim() && !attachedDoc) || isLoading}
-            aria-label="Send message"
-            style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              background: (!input.trim() && !interimText.trim() && !attachedDoc) || isLoading
-                ? '#171717'
-                : 'linear-gradient(135deg, #FF1744 0%, #B00035 100%)',
-              border: (!input.trim() && !interimText.trim() && !attachedDoc) || isLoading ? '1px solid #292929' : 'none',
-              color: (!input.trim() && !interimText.trim() && !attachedDoc) || isLoading ? '#525252' : '#FFFFFF',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: (!input.trim() && !interimText.trim() && !attachedDoc) || isLoading ? 'not-allowed' : 'pointer',
-              flexShrink: 0,
-              boxShadow: (!input.trim() && !interimText.trim() && !attachedDoc) || isLoading
-                ? 'none'
-                : '0 0 16px rgba(255, 23, 68, 0.35)',
-              transition: 'all 0.2s'
-            }}
-          >
-            <ArrowUp size={18} />
-          </button>
         </div>
       </div>
 
-      {/* Compliance / Legal Footnote */}
+      {/* Discreet Valuation Disclaimer */}
       <div style={{
         textAlign: 'center',
         fontSize: '11px',
         color: '#777777',
-        marginTop: '8px'
+        marginTop: '7px'
       }}>
-        Estimates use trained models and advertised listings. Actual prices vary; this is not a certified appraisal.
+        Model-based estimates using Hyderabad market listings. Not a certified appraisal.
       </div>
     </div>
   );

@@ -4,6 +4,10 @@
 # Uses the Haversine formula for straight-line distances.
 
 suppressPackageStartupMessages({
+  .ca_bundle <- Sys.getenv("CURL_CA_BUNDLE", "")
+  if (nzchar(.ca_bundle) && file.exists(.ca_bundle) && !nzchar(Sys.getenv("CURL_SSL_BACKEND", ""))) {
+    Sys.setenv(CURL_SSL_BACKEND = "openssl")
+  }
   library(jsonlite)
 })
 

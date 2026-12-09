@@ -10,7 +10,7 @@ const PREFERENCES_KEY = 'propgpt_user_preferences';
 const DEFAULT_WELCOME_MESSAGE = {
   id: 'welcome',
   role: 'assistant',
-  content: "Hello! I am PropGPT, your intelligent real estate pricing copilot for Hyderabad. Tell me what property you are looking to buy or rent (e.g. 'I want to buy a 3 BHK flat in Kokapet around 1800 sq ft'), and I'll extract the details, cross-examine micro-market datasets, and calculate an accurate ML valuation without hallucinations.",
+  content: "Hello! I'm PropGPT, your real estate valuation assistant for Hyderabad. Share the property type, locality, configuration, and size you're evaluating — or choose an example below to begin.",
   suggestions: [
     "3 BHK Flat in Kokapet 1800 sqft",
     "2 BHK Flat in Kukatpally Resale 1200 sqft",
@@ -21,12 +21,10 @@ const DEFAULT_WELCOME_MESSAGE = {
 };
 
 export const DEFAULT_PREFERENCES = {
-  backendUrl: 'http://127.0.0.1:8000',
   currencyDisplay: 'inr_crores_lakhs', // 'inr_crores_lakhs' | 'standard'
   measurementUnit: 'sqft', // 'sqft' | 'sqyard'
   speechLang: 'en-IN',
-  enableInterimSpeech: true,
-  modelTemperature: 0.2
+  enableInterimSpeech: true
 };
 
 export function getPreferences() {
@@ -34,7 +32,7 @@ export function getPreferences() {
     const raw = localStorage.getItem(PREFERENCES_KEY);
     if (!raw) return DEFAULT_PREFERENCES;
     return { ...DEFAULT_PREFERENCES, ...JSON.parse(raw) };
-  } catch (e) {
+  } catch {
     return DEFAULT_PREFERENCES;
   }
 }
@@ -43,8 +41,8 @@ export function savePreferences(prefs) {
   try {
     localStorage.setItem(PREFERENCES_KEY, JSON.stringify(prefs));
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('propgpt-preferences-changed'));
-  } catch (e) {
-    console.warn("Could not save preferences to localStorage", e);
+  } catch (err) {
+    console.warn("Could not save preferences to localStorage", err);
   }
 }
 
@@ -58,8 +56,8 @@ function readSessions() {
     return Array.isArray(sessions) ? sessions.filter(session =>
       session && typeof session.id === 'string' && Array.isArray(session.messages)
     ) : [];
-  } catch (e) {
-    console.warn("Failed to load sessions from localStorage:", e);
+  } catch (err) {
+    console.warn("Failed to load sessions from localStorage:", err);
     return [];
   }
 }
@@ -72,8 +70,8 @@ export function getSessions() {
 export function saveSessions(sessions) {
   try {
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
-  } catch (e) {
-    console.warn("Failed to save sessions to localStorage:", e);
+  } catch (err) {
+    console.warn("Failed to save sessions to localStorage:", err);
   }
 }
 
@@ -86,14 +84,18 @@ export function getCurrentSessionId() {
       setCurrentSessionId(sessions[0].id);
       return sessions[0].id;
     }
-  } catch (e) {}
+  } catch {
+    // Ignore storage access errors in restricted contexts
+  }
   return 'session_' + Math.random().toString(36).substring(2, 9);
 }
 
 export function setCurrentSessionId(id) {
   try {
     localStorage.setItem(CURRENT_SESSION_KEY, id);
-  } catch (e) {}
+  } catch {
+    // Ignore storage access errors
+  }
 }
 
 export function createNewSession(customTitle = "New Property Valuation") {
@@ -103,7 +105,7 @@ export function createNewSession(customTitle = "New Property Valuation") {
     title: customTitle,
     createdAt: Date.now(),
     updatedAt: Date.now(),
-    propertyType: 'Flat / Purchase',
+    propertyType: 'Valuation',
     messages: [
       {
         ...DEFAULT_WELCOME_MESSAGE,
@@ -131,7 +133,7 @@ export function updateSessionMessages(sessionId, messages, backendSessionId) {
       if (title === "New Property Valuation" || title === "Hyderabad Property Valuation") {
         const firstUserMsg = messages.find(m => m.role === 'user');
         if (firstUserMsg && firstUserMsg.content) {
-          title = firstUserMsg.content.slice(0, 32).trim() + (firstUserMsg.content.length > 32 ? '...' : '');
+          title = firstUserMsg.content.slice(0, 34).trim() + (firstUserMsg.content.length > 34 ? '...' : '');
         }
       }
 
@@ -140,8 +142,8 @@ export function updateSessionMessages(sessionId, messages, backendSessionId) {
       const latestPrediction = [...messages].reverse().find(m => m.prediction);
       if (latestPrediction) {
         const type = latestPrediction.prediction?.prediction_type;
-        if (type?.includes('rent')) propertyType = 'Rental Valuation';
-        else if (type?.includes('house')) propertyType = 'Villa Valuation';
+        if (type?.includes('rent')) propertyType = 'Rental';
+        else if (type?.includes('house')) propertyType = 'Independent House';
         else propertyType = 'Flat Purchase';
       }
 
@@ -192,6 +194,8 @@ export function clearAllSessions() {
   try {
     localStorage.removeItem(SESSIONS_KEY);
     localStorage.removeItem(CURRENT_SESSION_KEY);
-  } catch (e) {}
+  } catch {
+    // Ignore storage access errors
+  }
   return createNewSession();
 }

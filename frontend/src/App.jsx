@@ -42,15 +42,12 @@ export default function App() {
 
     refreshHealth();
     const interval = setInterval(refreshHealth, 30000);
-    window.addEventListener('propgpt-preferences-changed', refreshHealth);
     return () => {
       mounted = false;
       clearInterval(interval);
-      window.removeEventListener('propgpt-preferences-changed', refreshHealth);
     };
   }, []);
 
-  // Current active session object
   const currentSession = sessions.find(s => s.id === currentSessionId) || sessions[0] || null;
 
   const handleSelectSession = (sessionId) => {
@@ -92,7 +89,6 @@ export default function App() {
 
   return (
     <div className="app-container">
-      {/* Compact Dark Sidebar with Multi-turn History */}
       <Sidebar
         activeView={activeView}
         onSelectView={(view) => setActiveView(view)}
@@ -108,7 +104,6 @@ export default function App() {
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
 
-      {/* Main Conversational / Valuation Workspace */}
       <main className="main-workspace">
         {activeView === 'chat' && currentSession ? (
           <ChatInterface
@@ -123,75 +118,31 @@ export default function App() {
         ) : (
           <div style={{
             minHeight: '100vh',
-            background: '#080808',
+            background: '#111111',
             display: 'flex',
             flexDirection: 'column'
           }}>
-            {/* Minimal Mobile Header when on Predictor View */}
-            <div style={{
-              padding: '12px 20px',
-              borderBottom: '1px solid #292929',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              background: '#0D0D0D'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <button
-                  onClick={() => setIsMobileSidebarOpen(true)}
-                  className="mobile-hamburger-btn"
-                  style={{
-                    background: '#1C1C1C',
-                    border: '1px solid #292929',
-                    borderRadius: '8px',
-                    padding: '6px',
-                    color: '#F5F5F5',
-                    cursor: 'pointer'
-                  }}
-                >
-                  <span style={{ fontSize: '18px' }}>☰</span>
-                </button>
-                <span style={{ fontSize: '14px', fontWeight: 700, color: '#F5F5F5' }}>
-                  Manual Model Predictor (3-Tab)
-                </span>
-              </div>
-
-              <button
-                onClick={() => setActiveView('chat')}
-                className="btn-glass"
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '8px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: '#FF1744'
-                }}
-              >
-                Switch to Chat →
-              </button>
-            </div>
-
-            <div style={{ flex: 1, overflowY: 'auto' }}>
-              <ManualPredictionForm
-                onAskAiInstead={(prompt, context) => {
-                  handleAskAiFromPredictor(prompt, context);
-                }}
-              />
-            </div>
+            <ManualPredictionForm
+              onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
+              onSwitchToChat={() => setActiveView('chat')}
+              onAskAiInstead={(prompt, context) => {
+                handleAskAiFromPredictor(prompt, context);
+              }}
+            />
           </div>
         )}
       </main>
 
-      {/* Settings Modal (Screen 6) */}
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        onClearHistory={() => {
-          setSessions(getSessions());
-          setCurrentSessionIdState(getCurrentSessionId());
-        }}
-        totalSessions={sessions.length}
-      />
+      {isSettingsOpen && (
+        <SettingsModal
+          onClose={() => setIsSettingsOpen(false)}
+          onClearHistory={() => {
+            setSessions(getSessions());
+            setCurrentSessionIdState(getCurrentSessionId());
+          }}
+          totalSessions={sessions.length}
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldAlert, Database, Lock, Clock, Award, CheckCircle } from 'lucide-react';
+import { Database, Lock, Clock, Award } from 'lucide-react';
 
 const REASONS = [
   {

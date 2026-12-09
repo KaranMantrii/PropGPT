@@ -7,16 +7,12 @@ import {
   Popup,
   useMap
 } from 'react-leaflet';
-import { MapPin, Navigation, Compass, Layers } from 'lucide-react';
+import { MapPin, Compass, Layers } from 'lucide-react';
 import AmenityMarkers from './AmenityMarkers';
 import MapLegend from './MapLegend';
 import MapError from './MapError';
 import MapLoading from './MapLoading';
 
-/**
- * Ensures Leaflet recalculates viewport bounds when mounted
- * inside dynamically rendered chat bubbles or resized containers.
- */
 function MapResizer() {
   const map = useMap();
   useEffect(() => {
@@ -28,9 +24,6 @@ function MapResizer() {
   return null;
 }
 
-/**
- * Smoothly repositions and zooms the map view when locality coordinates change.
- */
 function MapRecenter({ center }) {
   const map = useMap();
   useEffect(() => {
@@ -77,16 +70,15 @@ export default function PropertyMap({ mapData, isLoading = false }) {
       className="propgpt-map-container"
       style={{
         width: '100%',
-        borderRadius: '14px',
+        borderRadius: '12px',
         overflow: 'hidden',
         background: '#171717',
         border: '1px solid #292929',
-        boxShadow: '0 8px 30px rgba(0, 0, 0, 0.6)',
         display: 'flex',
         flexDirection: 'column'
       }}
     >
-      {/* Map Header Card */}
+      {/* Map Header */}
       <div
         style={{
           display: 'flex',
@@ -99,12 +91,12 @@ export default function PropertyMap({ mapData, isLoading = false }) {
           borderBottom: '1px solid #292929'
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div
             style={{
               width: '28px',
               height: '28px',
-              borderRadius: '8px',
+              borderRadius: '7px',
               background: 'rgba(255, 23, 68, 0.12)',
               border: '1px solid rgba(255, 23, 68, 0.3)',
               display: 'flex',
@@ -113,17 +105,17 @@ export default function PropertyMap({ mapData, isLoading = false }) {
               color: '#FF1744'
             }}
           >
-            <MapPin size={16} />
+            <MapPin size={15} />
           </div>
           <div>
-            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#F5F5F5' }}>
+            <div style={{ fontFamily: 'var(--font-heading)', fontSize: '13.5px', fontWeight: 700, color: '#F5F5F5' }}>
               {mapData.locality}
-              <span style={{ fontSize: '11px', fontWeight: 400, color: '#B3B3B3', marginLeft: '6px' }}>
-                Micro-Market Map
+              <span style={{ fontFamily: 'var(--font-body)', fontSize: '11.5px', fontWeight: 400, color: '#B3B3B3', marginLeft: '6px' }}>
+                Surrounding Amenities
               </span>
             </div>
-            <div style={{ fontSize: '11px', color: '#777777' }}>
-              Lat: {lat.toFixed(4)}, Lng: {lng.toFixed(4)}
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: '#777777' }}>
+              {lat.toFixed(4)}° N, {lng.toFixed(4)}° E
             </div>
           </div>
         </div>
@@ -131,50 +123,51 @@ export default function PropertyMap({ mapData, isLoading = false }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div
             style={{
+              fontFamily: 'var(--font-mono)',
               fontSize: '11px',
-              fontWeight: 600,
+              fontWeight: 500,
               color: '#FF1744',
               background: 'rgba(255, 23, 68, 0.1)',
-              border: '1px solid rgba(255, 23, 68, 0.25)',
-              borderRadius: '9999px',
-              padding: '3px 9px',
+              border: '1px solid rgba(255, 23, 68, 0.28)',
+              borderRadius: '6px',
+              padding: '3px 8px',
               display: 'flex',
               alignItems: 'center',
               gap: '4px'
             }}
           >
             <Compass size={11} />
-            {(radius / 1000).toFixed(0)} km Radius
+            {(radius / 1000).toFixed(0)} km radius
           </div>
           <div
             style={{
+              fontFamily: 'var(--font-mono)',
               fontSize: '11px',
-              fontWeight: 600,
+              fontWeight: 500,
               color: '#B3B3B3',
               background: '#1C1C1C',
               border: '1px solid #292929',
-              borderRadius: '9999px',
-              padding: '3px 9px',
+              borderRadius: '6px',
+              padding: '3px 8px',
               display: 'flex',
               alignItems: 'center',
               gap: '4px'
             }}
           >
             <Layers size={11} />
-            {amenities.length} Amenities
+            {amenities.length} amenities
           </div>
         </div>
       </div>
 
-      {/* Leaflet Map Canvas */}
-      <div style={{ height: '360px', width: '100%', position: 'relative' }}>
+      {/* Map Canvas */}
+      <div style={{ height: '350px', width: '100%', position: 'relative' }}>
         <MapContainer
           center={centerCoords}
           zoom={13.5}
           scrollWheelZoom={true}
           style={{ height: '100%', width: '100%', background: '#080808' }}
         >
-          {/* Official OpenStreetMap Standard Tile Layer (100% Free & Open Source, No API Key Required) */}
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -182,7 +175,6 @@ export default function PropertyMap({ mapData, isLoading = false }) {
             className="propgpt-osm-tiles"
           />
 
-          {/* 3 km Discovery Radius Circle */}
           <Circle
             center={centerCoords}
             radius={radius}
@@ -195,7 +187,6 @@ export default function PropertyMap({ mapData, isLoading = false }) {
             }}
           />
 
-          {/* Locality Center Halo Ring */}
           <CircleMarker
             center={centerCoords}
             radius={18}
@@ -207,7 +198,6 @@ export default function PropertyMap({ mapData, isLoading = false }) {
             }}
           />
 
-          {/* Locality Center Point Marker */}
           <CircleMarker
             center={centerCoords}
             radius={8.5}
@@ -219,25 +209,21 @@ export default function PropertyMap({ mapData, isLoading = false }) {
             }}
           >
             <Popup className="propgpt-custom-popup">
-              <div style={{ fontFamily: "'Inter', sans-serif", color: '#F5F5F5', fontSize: '13px' }}>
+              <div style={{ fontFamily: 'var(--font-body)', color: '#F5F5F5', fontSize: '13px' }}>
                 <strong style={{ color: '#FF1744' }}>{mapData.locality}</strong>
                 <div style={{ fontSize: '11px', color: '#B3B3B3', marginTop: '2px' }}>
-                  Property Center &bull; {(radius / 1000).toFixed(0)} km Search Radius
+                  Locality Center &bull; {(radius / 1000).toFixed(0)} km Radius
                 </div>
               </div>
             </Popup>
           </CircleMarker>
 
-          {/* Categorized Amenities */}
           <AmenityMarkers amenities={amenities} activeCategory={activeCategory} />
-
-          {/* Viewport Resizer and Auto-Recenter */}
           <MapResizer />
           <MapRecenter center={centerCoords} />
         </MapContainer>
       </div>
 
-      {/* Amenity Category Filter / Legend */}
       <MapLegend
         summary={summary}
         activeCategory={activeCategory}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { CircleMarker, Popup } from 'react-leaflet';
-import { CATEGORY_CONFIG } from './MapLegend';
+import { CATEGORY_CONFIG } from './mapConfig';
 import { Navigation } from 'lucide-react';
 
 export default function AmenityMarkers({ amenities = [], activeCategory = 'all' }) {
@@ -35,11 +35,11 @@ export default function AmenityMarkers({ amenities = [], activeCategory = 'all' 
             <Popup className="propgpt-custom-popup">
               <div
                 style={{
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: 'var(--font-body)',
                   color: '#F5F5F5',
                   fontSize: '12.5px',
                   lineHeight: 1.45,
-                  minWidth: '180px'
+                  minWidth: '185px'
                 }}
               >
                 <div
@@ -54,7 +54,7 @@ export default function AmenityMarkers({ amenities = [], activeCategory = 'all' 
                   <span
                     style={{
                       fontSize: '10px',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       textTransform: 'uppercase',
                       padding: '2px 6px',
                       borderRadius: '4px',
@@ -74,7 +74,8 @@ export default function AmenityMarkers({ amenities = [], activeCategory = 'all' 
 
                 <div
                   style={{
-                    fontWeight: 700,
+                    fontFamily: 'var(--font-heading)',
+                    fontWeight: 600,
                     fontSize: '13.5px',
                     color: '#F5F5F5',
                     margin: '6px 0 4px'
@@ -91,7 +92,8 @@ export default function AmenityMarkers({ amenities = [], activeCategory = 'all' 
                       gap: '4px',
                       fontSize: '11px',
                       color: '#FF1744',
-                      marginTop: '6px'
+                      marginTop: '6px',
+                      fontFamily: 'var(--font-mono)'
                     }}
                   >
                     <Navigation size={11} />
@@ -99,7 +101,7 @@ export default function AmenityMarkers({ amenities = [], activeCategory = 'all' 
                       {item.distance_m >= 1000
                         ? `${(item.distance_m / 1000).toFixed(2)} km`
                         : `${Math.round(item.distance_m)} m`}{' '}
-                      <span style={{ color: '#777777' }}>(straight-line)</span>
+                      <span style={{ color: '#777777', fontFamily: 'var(--font-body)' }}>(straight-line)</span>
                     </span>
                   </div>
                 )}

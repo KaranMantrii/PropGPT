@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Building2, Sparkles, Activity, MessageSquare, Calculator, TrendingUp, Layers } from 'lucide-react';
+import { Building2, MessageSquare, Calculator, TrendingUp, Layers } from 'lucide-react';
 import { checkHealth } from '../../services/plumberApi';
 
 export default function Navbar({ activeSection, onNavigate }) {

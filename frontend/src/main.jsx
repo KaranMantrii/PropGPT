@@ -1,5 +1,6 @@
 import React, { Component, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { AlertTriangle } from "lucide-react";
 import "./index.css";
 import "leaflet/dist/leaflet.css";
 import App from "./App.jsx";
@@ -22,7 +23,9 @@ class ErrorBoundary extends Component {
     try {
       localStorage.removeItem("propgpt_sessions_v1");
       localStorage.removeItem("propgpt_current_session_id");
-    } catch (e) {}
+    } catch {
+      // Ignore storage failures
+    }
     window.location.reload();
   };
 
@@ -39,36 +42,36 @@ class ErrorBoundary extends Component {
             alignItems: "center",
             justifyContent: "center",
             padding: "24px",
-            fontFamily: "'Inter', sans-serif",
+            fontFamily: "var(--font-body)",
             textAlign: "center",
           }}
         >
           <div
             style={{
-              maxWidth: "520px",
+              maxWidth: "480px",
+              width: "100%",
               background: "#171717",
               border: "1px solid #292929",
-              borderRadius: "20px",
+              borderRadius: "16px",
               padding: "32px 24px",
-              boxShadow: "0 20px 50px rgba(0,0,0,0.8)",
+              boxShadow: "0 20px 50px rgba(0, 0, 0, 0.85)",
             }}
           >
             <div
               style={{
-                width: "48px",
-                height: "48px",
-                borderRadius: "12px",
-                background: "rgba(239, 68, 68, 0.15)",
+                width: "44px",
+                height: "44px",
+                borderRadius: "10px",
+                background: "rgba(239, 68, 68, 0.12)",
                 border: "1px solid rgba(239, 68, 68, 0.3)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 margin: "0 auto 16px",
                 color: "#EF4444",
-                fontSize: "24px",
               }}
             >
-              ⚠️
+              <AlertTriangle size={20} />
             </div>
             <h2
               style={{
@@ -78,18 +81,17 @@ class ErrorBoundary extends Component {
                 color: "#F5F5F5",
               }}
             >
-              PropGPT Interface Notice
+              Something went wrong
             </h2>
             <p
               style={{
                 fontSize: "13px",
                 color: "#B3B3B3",
-                lineHeight: 1.5,
-                marginBottom: "20px",
+                lineHeight: 1.55,
+                marginBottom: "18px",
               }}
             >
-              An unexpected render exception was caught. You can reload the
-              application or reset stored sessions.
+              An unexpected display error occurred. Reload the page or clear local session cache to recover.
             </p>
             <div
               style={{
@@ -99,45 +101,37 @@ class ErrorBoundary extends Component {
                 borderRadius: "8px",
                 fontSize: "11px",
                 color: "#EF4444",
-                fontFamily: "monospace",
+                fontFamily: "var(--font-mono)",
                 textAlign: "left",
                 marginBottom: "20px",
                 overflowX: "auto",
                 maxHeight: "120px",
               }}
             >
-              {this.state.error?.message || "Unknown error"}
+              {this.state.error?.message || "Unknown render error"}
             </div>
             <div
               style={{ display: "flex", gap: "10px", justifyContent: "center" }}
             >
               <button
                 onClick={() => window.location.reload()}
+                className="btn-secondary"
                 style={{
-                  padding: "10px 18px",
-                  borderRadius: "10px",
-                  background: "#1C1C1C",
-                  border: "1px solid #292929",
-                  color: "#F5F5F5",
+                  padding: "9px 16px",
                   fontSize: "13px",
-                  fontWeight: 600,
-                  cursor: "pointer",
                 }}
               >
                 Reload Page
               </button>
               <button
                 onClick={this.handleReset}
-                className="btn-gradient"
+                className="btn-primary"
                 style={{
-                  padding: "10px 18px",
-                  borderRadius: "10px",
+                  padding: "9px 16px",
                   fontSize: "13px",
-                  fontWeight: 600,
-                  cursor: "pointer",
                 }}
               >
-                Reset Stored Cache & Reload
+                Reset Cache &amp; Reload
               </button>
             </div>
           </div>

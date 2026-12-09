@@ -1,3 +1,19 @@
+# Ensure working directory is Backend/ even if launched from repo root
+if (!file.exists("Plumber.R") && file.exists("Backend/Plumber.R")) {
+  setwd("Backend")
+}
+
+# Load .Renviron when started from an external working directory
+if (!nzchar(Sys.getenv("NVIDIA_API_KEY")) && file.exists(".Renviron")) {
+  readRenviron(".Renviron")
+}
+
+# On Windows, Schannel ignores CURL_CA_BUNDLE; switch curl to OpenSSL when a CA bundle is provided
+.ca_bundle <- Sys.getenv("CURL_CA_BUNDLE", "")
+if (nzchar(.ca_bundle) && file.exists(.ca_bundle) && !nzchar(Sys.getenv("CURL_SSL_BACKEND", ""))) {
+  Sys.setenv(CURL_SSL_BACKEND = "openssl")
+}
+
 # Prefer project-local dependencies when installed alongside the repository.
 if (dir.exists("../.r-library")) {
   .libPaths(c(normalizePath("../.r-library"), .libPaths()))

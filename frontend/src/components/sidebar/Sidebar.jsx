@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { 
-  Building2, Plus, MessageSquare, Calculator, Search, History, 
-  Trash2, Edit2, Check, X, Settings, Sparkles, ChevronRight,
-  Activity, ShieldCheck, ArrowRight
+import React, { useState, useMemo } from 'react';
+import {
+  Building2, Plus, MessageSquare, Calculator, Search,
+  Trash2, Edit2, Check, X, SlidersHorizontal, ChevronRight
 } from 'lucide-react';
 
 export default function Sidebar({
@@ -22,14 +21,39 @@ export default function Sidebar({
   const [searchQuery, setSearchQuery] = useState('');
   const [editingSessionId, setEditingSessionId] = useState(null);
   const [editTitle, setEditTitle] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
-  const filteredSessions = sessions.filter(session => {
-    if (!searchQuery.trim()) return true;
-    return session.title.toLowerCase().includes(searchQuery.toLowerCase());
-  });
+  const filteredSessions = useMemo(() => {
+    if (!searchQuery.trim()) return sessions;
+    const q = searchQuery.toLowerCase();
+    return sessions.filter(session => session.title.toLowerCase().includes(q));
+  }, [sessions, searchQuery]);
+
+  // Compute date buckets stably without impure calls during render
+  const grouped = useMemo(() => {
+    const oneDay = 24 * 60 * 60 * 1000;
+    const sevenDays = 7 * oneDay;
+    const latestTs = sessions.reduce((max, s) => Math.max(max, s.updatedAt || s.createdAt || 0), 0);
+    const refTime = latestTs || 0;
+
+    const buckets = { today: [], previous7Days: [], older: [] };
+    filteredSessions.forEach(session => {
+      const time = session.updatedAt || session.createdAt || refTime;
+      const diff = Math.max(0, refTime - time);
+      if (diff < oneDay) {
+        buckets.today.push(session);
+      } else if (diff < sevenDays) {
+        buckets.previous7Days.push(session);
+      } else {
+        buckets.older.push(session);
+      }
+    });
+    return buckets;
+  }, [filteredSessions, sessions]);
 
   const handleStartRename = (e, session) => {
     e.stopPropagation();
+    setConfirmDeleteId(null);
     setEditingSessionId(session.id);
     setEditTitle(session.title);
   };
@@ -47,56 +71,30 @@ export default function Sidebar({
     setEditingSessionId(null);
   };
 
-  const handleDelete = (e, sessionId) => {
-    e.stopPropagation();
-    if (confirm('Delete this conversation?')) {
-      onDeleteSession(sessionId);
-    }
-  };
-
-  // Group sessions by date
-  const now = Date.now();
-  const oneDay = 24 * 60 * 60 * 1000;
-  const sevenDays = 7 * oneDay;
-
-  const grouped = {
-    today: [],
-    previous7Days: [],
-    older: []
-  };
-
-  filteredSessions.forEach(session => {
-    const time = session.updatedAt || session.createdAt || now;
-    const diff = now - time;
-    if (diff < oneDay) {
-      grouped.today.push(session);
-    } else if (diff < sevenDays) {
-      grouped.previous7Days.push(session);
-    } else {
-      grouped.older.push(session);
-    }
-  });
+  const statusMeta = backendStatus === 'online'
+    ? { dot: '#22C55E', text: 'Online', bg: 'rgba(34, 197, 94, 0.12)', border: 'rgba(34, 197, 94, 0.28)' }
+    : backendStatus === 'checking'
+      ? { dot: '#3B82F6', text: 'Connecting', bg: 'rgba(59, 130, 246, 0.12)', border: 'rgba(59, 130, 246, 0.28)' }
+      : { dot: '#F59E0B', text: 'Offline', bg: 'rgba(245, 158, 11, 0.12)', border: 'rgba(245, 158, 11, 0.28)' };
 
   return (
     <>
-      {/* Mobile Backdrop Overlay */}
       {isMobileOpen && (
-        <div 
+        <div
           onClick={onCloseMobile}
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(8, 8, 8, 0.8)',
-            backdropFilter: 'blur(8px)',
+            background: 'rgba(8, 8, 8, 0.78)',
+            backdropFilter: 'blur(6px)',
             zIndex: 45
           }}
         />
       )}
 
-      {/* Sidebar Container */}
-      <aside 
+      <aside
         style={{
-          width: '280px',
+          width: '264px',
           height: '100vh',
           background: '#0D0D0D',
           borderRight: '1px solid #292929',
@@ -107,15 +105,15 @@ export default function Sidebar({
           top: 0,
           bottom: 0,
           left: 0,
-          transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+          transition: 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
           transform: isMobileOpen ? 'translateX(0)' : 'translateX(-100%)',
-          boxShadow: isMobileOpen ? '0 0 40px rgba(0,0,0,0.9)' : 'none'
+          boxShadow: isMobileOpen ? '0 0 40px rgba(0, 0, 0, 0.85)' : 'none'
         }}
         className="sidebar-desktop-visible"
       >
-        {/* Header / Brand Cluster */}
+        {/* Brand Header */}
         <div style={{
-          padding: '20px 18px 14px',
+          padding: '16px 16px 14px',
           borderBottom: '1px solid #292929',
           display: 'flex',
           alignItems: 'center',
@@ -123,59 +121,40 @@ export default function Sidebar({
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #FF1744 0%, #B00035 100%)',
-              padding: '1px',
-              boxShadow: '0 0 16px rgba(255, 23, 68, 0.35)'
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              background: '#FF1744',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
             }}>
-              <div style={{
-                width: '100%',
-                height: '100%',
-                background: '#0D0D0D',
-                borderRadius: '9px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <Building2 size={18} color="#FF1744" />
-              </div>
+              <Building2 size={17} color="#FFFFFF" strokeWidth={2.2} />
             </div>
 
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  fontWeight: 800,
-                  fontSize: '18px',
-                  letterSpacing: '-0.02em',
-                  color: '#F5F5F5'
-                }}>
-                  PropGPT
-                </span>
-                <span style={{
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  padding: '1px 6px',
-                  borderRadius: '9999px',
-                  background: 'rgba(255, 23, 68, 0.12)',
-                  color: '#FF1744',
-                  border: '1px solid rgba(255, 23, 68, 0.25)'
-                }}>
-                  v4.2 ML
-                </span>
+              <div style={{
+                fontFamily: 'var(--font-heading)',
+                fontWeight: 700,
+                fontSize: '16px',
+                letterSpacing: '-0.02em',
+                color: '#F5F5F5',
+                lineHeight: 1.15
+              }}>
+                PropGPT
               </div>
-              <span style={{ fontSize: '11px', color: '#777777' }}>
-                Hyderabad Real Estate AI
-              </span>
+              <div style={{ fontSize: '11px', color: '#777777', lineHeight: 1.2 }}>
+                Hyderabad Valuation
+              </div>
             </div>
           </div>
 
-          {/* Mobile Close Button */}
           {onCloseMobile && (
             <button
+              type="button"
               onClick={onCloseMobile}
+              aria-label="Close sidebar"
               style={{
                 display: 'none',
                 background: 'transparent',
@@ -186,136 +165,96 @@ export default function Sidebar({
               }}
               className="mobile-close-btn"
             >
-              <X size={20} />
+              <X size={18} />
             </button>
           )}
         </div>
 
-        {/* Primary CTA: + New Valuation Chat */}
-        <div style={{ padding: '14px 14px 8px' }}>
+        {/* New Chat Action + Workspace Switcher */}
+        <div style={{ padding: '12px 12px 10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <button
+            type="button"
             onClick={() => {
               onNewChat();
               if (onCloseMobile) onCloseMobile();
             }}
-            className="btn-gradient"
+            className="btn-primary"
             style={{
               width: '100%',
-              padding: '11px 16px',
+              padding: '9px 14px',
               fontSize: '13px',
-              letterSpacing: '0.02em',
-              borderRadius: '12px',
-              cursor: 'pointer'
+              borderRadius: '8px'
             }}
           >
-            <Plus size={16} />
-            <span>+ New Valuation Chat</span>
+            <Plus size={15} />
+            <span>New Valuation</span>
           </button>
+
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '4px',
+            background: '#171717',
+            border: '1px solid #292929',
+            borderRadius: '8px',
+            padding: '3px'
+          }}>
+            <button
+              type="button"
+              onClick={() => {
+                onSelectView('chat');
+                if (onCloseMobile) onCloseMobile();
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                padding: '6px 8px',
+                borderRadius: '6px',
+                border: 'none',
+                background: activeView === 'chat' ? '#242424' : 'transparent',
+                color: activeView === 'chat' ? '#F5F5F5' : '#777777',
+                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: activeView === 'chat' ? 600 : 500,
+                transition: 'all 0.15s ease'
+              }}
+            >
+              <MessageSquare size={13} color={activeView === 'chat' ? '#FF1744' : '#777777'} />
+              <span>AI Chat</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onSelectView('predictor');
+                if (onCloseMobile) onCloseMobile();
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                padding: '6px 8px',
+                borderRadius: '6px',
+                border: 'none',
+                background: activeView === 'predictor' ? '#242424' : 'transparent',
+                color: activeView === 'predictor' ? '#F5F5F5' : '#777777',
+                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: activeView === 'predictor' ? 600 : 500,
+                transition: 'all 0.15s ease'
+              }}
+            >
+              <Calculator size={13} color={activeView === 'predictor' ? '#FF1744' : '#777777'} />
+              <span>Calculator</span>
+            </button>
+          </div>
         </div>
 
-        {/* Primary Navigation Workflows */}
-        <div style={{ padding: '6px 14px 10px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-          {/* Chat Workflow */}
-          <button
-            onClick={() => {
-              onSelectView('chat');
-              if (onCloseMobile) onCloseMobile();
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '10px 12px',
-              borderRadius: '10px',
-              border: activeView === 'chat' ? '1px solid rgba(255, 23, 68, 0.35)' : '1px solid transparent',
-              background: activeView === 'chat' ? 'rgba(255, 23, 68, 0.1)' : 'transparent',
-              color: activeView === 'chat' ? '#F5F5F5' : '#B3B3B3',
-              cursor: 'pointer',
-              fontSize: '13px',
-              fontWeight: activeView === 'chat' ? 600 : 500,
-              transition: 'all 0.2s ease',
-              textAlign: 'left'
-            }}
-            onMouseEnter={(e) => {
-              if (activeView !== 'chat') {
-                e.currentTarget.style.background = '#171717';
-                e.currentTarget.style.color = '#F5F5F5';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (activeView !== 'chat') {
-                e.currentTarget.style.background = 'transparent';
-                e.currentTarget.style.color = '#B3B3B3';
-              }
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <MessageSquare size={16} color={activeView === 'chat' ? '#FF1744' : '#777777'} />
-              <span>AI Real Estate Chat</span>
-            </div>
-            {activeView === 'chat' && (
-              <span style={{
-                width: '6px',
-                height: '6px',
-                borderRadius: '50%',
-                background: '#FF1744',
-                boxShadow: '0 0 8px #FF1744'
-              }} />
-            )}
-          </button>
-
-          {/* Manual Predictor Workflow */}
-          <button
-            onClick={() => {
-              onSelectView('predictor');
-              if (onCloseMobile) onCloseMobile();
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '10px 12px',
-              borderRadius: '10px',
-              border: activeView === 'predictor' ? '1px solid rgba(255, 23, 68, 0.35)' : '1px solid transparent',
-              background: activeView === 'predictor' ? 'rgba(255, 23, 68, 0.1)' : 'transparent',
-              color: activeView === 'predictor' ? '#F5F5F5' : '#B3B3B3',
-              cursor: 'pointer',
-              fontSize: '13px',
-              fontWeight: activeView === 'predictor' ? 600 : 500,
-              transition: 'all 0.2s ease',
-              textAlign: 'left'
-            }}
-            onMouseEnter={(e) => {
-              if (activeView !== 'predictor') {
-                e.currentTarget.style.background = '#171717';
-                e.currentTarget.style.color = '#F5F5F5';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (activeView !== 'predictor') {
-                e.currentTarget.style.background = 'transparent';
-                e.currentTarget.style.color = '#B3B3B3';
-              }
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Calculator size={16} color={activeView === 'predictor' ? '#FF1744' : '#777777'} />
-              <span>Manual Price Predictor</span>
-            </div>
-            {activeView === 'predictor' && (
-              <span style={{
-                width: '6px',
-                height: '6px',
-                borderRadius: '50%',
-                background: '#FF1744',
-                boxShadow: '0 0 8px #FF1744'
-              }} />
-            )}
-          </button>
-        </div>
-
-        {/* History Search Bar */}
-        <div style={{ padding: '0 14px 8px' }}>
+        {/* Search Input */}
+        <div style={{ padding: '0 12px 10px' }}>
           <div style={{
             display: 'flex',
             alignItems: 'center',
@@ -323,12 +262,12 @@ export default function Sidebar({
             background: '#1C1C1C',
             border: '1px solid #292929',
             borderRadius: '8px',
-            padding: '6px 10px'
+            padding: '7px 10px'
           }}>
-            <Search size={14} color="#777777" />
+            <Search size={13} color="#777777" />
             <input
               type="text"
-              placeholder="Search previous valuations..."
+              placeholder="Filter history..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
@@ -342,8 +281,9 @@ export default function Sidebar({
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                style={{ background: 'transparent', border: 'none', color: '#777777', cursor: 'pointer', padding: 0 }}
+                style={{ background: 'transparent', border: 'none', color: '#777777', cursor: 'pointer', padding: 0, display: 'flex' }}
               >
                 <X size={12} />
               </button>
@@ -351,38 +291,33 @@ export default function Sidebar({
           </div>
         </div>
 
-        {/* Recent Conversations List */}
+        {/* History List */}
         <div style={{
           flex: 1,
           overflowY: 'auto',
-          padding: '4px 10px',
+          padding: '2px 8px 10px',
           display: 'flex',
           flexDirection: 'column',
           gap: '12px'
         }}>
-          {/* Header */}
           <div style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '0 6px',
-            fontSize: '11px',
-            fontWeight: 700,
+            fontSize: '10.5px',
+            fontWeight: 600,
             textTransform: 'uppercase',
             letterSpacing: '0.06em',
             color: '#777777'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-              <History size={12} />
-              <span>Recent Valuations</span>
-            </div>
-            <span>{filteredSessions.length} total</span>
+            <span>History</span>
+            <span style={{ fontFamily: 'var(--font-mono)' }}>{filteredSessions.length}</span>
           </div>
 
-          {/* Group: Today */}
           {grouped.today.length > 0 && (
             <div>
-              <div style={{ fontSize: '10px', color: '#777777', fontWeight: 600, padding: '2px 8px 4px', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '10px', color: '#525252', fontWeight: 600, padding: '0 8px 4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Today
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
@@ -391,10 +326,9 @@ export default function Sidebar({
             </div>
           )}
 
-          {/* Group: Previous 7 Days */}
           {grouped.previous7Days.length > 0 && (
             <div>
-              <div style={{ fontSize: '10px', color: '#777777', fontWeight: 600, padding: '2px 8px 4px', textTransform: 'uppercase' }}>
+              <div style={{ fontSize: '10px', color: '#525252', fontWeight: 600, padding: '0 8px 4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Previous 7 Days
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
@@ -403,11 +337,10 @@ export default function Sidebar({
             </div>
           )}
 
-          {/* Group: Older */}
           {grouped.older.length > 0 && (
             <div>
-              <div style={{ fontSize: '10px', color: '#777777', fontWeight: 600, padding: '2px 8px 4px', textTransform: 'uppercase' }}>
-                Older Valuations
+              <div style={{ fontSize: '10px', color: '#525252', fontWeight: 600, padding: '0 8px 4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Older
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 {grouped.older.map(session => renderSessionItem(session))}
@@ -422,81 +355,57 @@ export default function Sidebar({
               color: '#777777',
               fontSize: '12px'
             }}>
-              No matching valuations found.
+              No matching valuations.
             </div>
           )}
         </div>
 
-        {/* Bottom Cluster: Status & Settings */}
+        {/* Footer: Engine Status & Preferences */}
         <div style={{
-          padding: '12px 14px',
+          padding: '10px 12px 12px',
           borderTop: '1px solid #292929',
           background: '#0D0D0D',
           display: 'flex',
           flexDirection: 'column',
-          gap: '10px'
+          gap: '8px'
         }}>
-          {/* Micro-market Engine Status */}
           <div style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '8px 10px',
             borderRadius: '8px',
-            background: '#171717',
+            background: '#141414',
             border: '1px solid #292929'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{
-                position: 'relative',
-                display: 'flex',
-                height: '8px',
-                width: '8px'
-              }}>
-                <span style={{
-                  position: 'absolute',
-                  display: 'inline-flex',
-                  height: '100%',
-                  width: '100%',
-                  borderRadius: '50%',
-                  background: backendStatus === 'online' ? '#22C55E' : '#F59E0B',
-                  opacity: 0.75,
-                  animation: 'pulseGlow 2s infinite'
-                }} />
-                <span style={{
-                  position: 'relative',
-                  display: 'inline-flex',
-                  borderRadius: '50%',
-                  height: '8px',
-                  width: '8px',
-                  background: backendStatus === 'online' ? '#22C55E' : '#F59E0B'
-                }} />
+                width: '7px',
+                height: '7px',
+                borderRadius: '50%',
+                background: statusMeta.dot,
+                flexShrink: 0
+              }} />
+              <span style={{ fontSize: '11.5px', fontWeight: 500, color: '#B3B3B3' }}>
+                Valuation Engine
               </span>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '11px', fontWeight: 600, color: '#F5F5F5', lineHeight: 1.2 }}>
-                  Hyderabad Micro-Market
-                </span>
-                <span style={{ fontSize: '10px', color: '#777777', fontFamily: 'monospace' }}>
-                  v2025.1 ML :8000
-                </span>
-              </div>
             </div>
 
             <span style={{
-              fontSize: '10px',
-              padding: '2px 6px',
+              fontSize: '10.5px',
+              padding: '2px 7px',
               borderRadius: '4px',
-              background: backendStatus === 'online' ? 'rgba(34, 197, 94, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-              color: backendStatus === 'online' ? '#22C55E' : '#F59E0B',
-              border: `1px solid ${backendStatus === 'online' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`,
+              background: statusMeta.bg,
+              color: statusMeta.dot,
+              border: `1px solid ${statusMeta.border}`,
               fontWeight: 600
             }}>
-              {backendStatus === 'online' ? 'Active' : 'Offline'}
+              {statusMeta.text}
             </span>
           </div>
 
-          {/* Settings Trigger Button */}
           <button
+            type="button"
             onClick={() => {
               onOpenSettings();
               if (onCloseMobile) onCloseMobile();
@@ -511,8 +420,9 @@ export default function Sidebar({
               border: '1px solid transparent',
               color: '#B3B3B3',
               cursor: 'pointer',
-              fontSize: '12px',
-              transition: 'all 0.2s ease'
+              fontSize: '12.5px',
+              fontWeight: 500,
+              transition: 'all 0.15s ease'
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.background = '#171717';
@@ -524,8 +434,8 @@ export default function Sidebar({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Settings size={15} color="#777777" />
-              <span>Valuation Settings & Models</span>
+              <SlidersHorizontal size={14} color="#777777" />
+              <span>Preferences</span>
             </div>
             <ChevronRight size={14} color="#777777" />
           </button>
@@ -537,12 +447,14 @@ export default function Sidebar({
   function renderSessionItem(session) {
     const isActive = session.id === currentSessionId && activeView === 'chat';
     const isEditing = editingSessionId === session.id;
+    const isConfirmingDelete = confirmDeleteId === session.id;
 
     return (
       <div
         key={session.id}
+        className={`session-row ${isActive ? 'is-active' : ''}`}
         onClick={() => {
-          if (!isEditing) {
+          if (!isEditing && !isConfirmingDelete) {
             onSelectSession(session.id);
             if (onCloseMobile) onCloseMobile();
           }
@@ -551,24 +463,25 @@ export default function Sidebar({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: '6px',
           padding: '8px 10px',
           borderRadius: '8px',
-          background: isActive ? 'rgba(255, 23, 68, 0.1)' : 'transparent',
-          border: isActive ? '1px solid rgba(255, 23, 68, 0.3)' : '1px solid transparent',
+          background: isActive ? '#171717' : 'transparent',
+          border: isActive ? '1px solid #292929' : '1px solid transparent',
+          borderLeft: isActive ? '2px solid #FF1744' : '2px solid transparent',
           cursor: 'pointer',
-          position: 'relative',
-          transition: 'all 0.2s ease',
-          group: 'true'
+          transition: 'background-color 0.15s ease'
         }}
         onMouseEnter={(e) => {
-          if (!isActive) e.currentTarget.style.background = '#171717';
+          if (!isActive) e.currentTarget.style.background = '#141414';
         }}
         onMouseLeave={(e) => {
           if (!isActive) e.currentTarget.style.background = 'transparent';
+          if (isConfirmingDelete) setConfirmDeleteId(null);
         }}
       >
         {isEditing ? (
-          <div 
+          <div
             style={{ display: 'flex', alignItems: 'center', gap: '4px', width: '100%' }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -593,80 +506,122 @@ export default function Sidebar({
               }}
             />
             <button
+              type="button"
               onClick={(e) => handleSaveRename(e, session.id)}
-              style={{ background: '#22C55E', border: 'none', color: '#FFF', borderRadius: '4px', padding: '3px', cursor: 'pointer' }}
+              style={{ background: '#22C55E', border: 'none', color: '#FFFFFF', borderRadius: '4px', padding: '4px', cursor: 'pointer', display: 'flex' }}
             >
               <Check size={12} />
             </button>
             <button
+              type="button"
               onClick={handleCancelRename}
-              style={{ background: 'transparent', border: 'none', color: '#777777', padding: '3px', cursor: 'pointer' }}
+              style={{ background: 'transparent', border: 'none', color: '#777777', padding: '4px', cursor: 'pointer', display: 'flex' }}
             >
               <X size={12} />
             </button>
           </div>
         ) : (
           <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' }}>
-              <MessageSquare size={13} color={isActive ? '#FF1744' : '#777777'} style={{ flexShrink: 0 }} />
-              <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                <span style={{
-                  fontSize: '12px',
-                  fontWeight: isActive ? 600 : 400,
-                  color: isActive ? '#F5F5F5' : '#B3B3B3',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap'
-                }}>
-                  {session.title}
+            <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', flex: 1 }}>
+              <span style={{
+                fontSize: '12.5px',
+                fontWeight: isActive ? 600 : 400,
+                color: isActive ? '#F5F5F5' : '#B3B3B3',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
+              }}>
+                {session.title}
+              </span>
+              {session.propertyType && (
+                <span style={{ fontSize: '10px', color: '#777777' }}>
+                  {session.propertyType}
                 </span>
-                {session.propertyType && (
-                  <span style={{ fontSize: '10px', color: '#777777' }}>
-                    {session.propertyType}
-                  </span>
-                )}
-              </div>
+              )}
             </div>
 
-            {/* Quick Action Icons on hover or active */}
-            <div 
-              style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '2px', 
-                opacity: isActive ? 1 : 0.4,
-                transition: 'opacity 0.2s' 
-              }}
-              className="session-action-buttons"
-            >
-              <button
-                onClick={(e) => handleStartRename(e, session)}
-                title="Rename valuation"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#777777',
-                  padding: '3px',
-                  cursor: 'pointer',
-                  borderRadius: '4px'
-                }}
-              >
-                <Edit2 size={11} />
-              </button>
-              <button
-                onClick={(e) => handleDelete(e, session.id)}
-                title="Delete valuation"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#EF4444',
-                  padding: '3px',
-                  cursor: 'pointer',
-                  borderRadius: '4px'
-                }}
-              >
-                <Trash2 size={11} />
-              </button>
+            <div className="session-row-actions" style={{ display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0 }}>
+              {isConfirmingDelete ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setConfirmDeleteId(null);
+                      onDeleteSession(session.id);
+                    }}
+                    title="Confirm delete"
+                    style={{
+                      background: '#EF4444',
+                      border: 'none',
+                      color: '#FFFFFF',
+                      padding: '3px 6px',
+                      cursor: 'pointer',
+                      borderRadius: '4px',
+                      fontSize: '10px',
+                      fontWeight: 600
+                    }}
+                  >
+                    Delete
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setConfirmDeleteId(null);
+                    }}
+                    title="Cancel"
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#777777',
+                      padding: '3px',
+                      cursor: 'pointer',
+                      display: 'flex'
+                    }}
+                  >
+                    <X size={11} />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => handleStartRename(e, session)}
+                    title="Rename"
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#777777',
+                      padding: '4px',
+                      cursor: 'pointer',
+                      borderRadius: '4px',
+                      display: 'flex'
+                    }}
+                  >
+                    <Edit2 size={11} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setConfirmDeleteId(session.id);
+                    }}
+                    title="Delete"
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#777777',
+                      padding: '4px',
+                      cursor: 'pointer',
+                      borderRadius: '4px',
+                      display: 'flex'
+                    }}
+                  >
+                    <Trash2 size={11} />
+                  </button>
+                </>
+              )}
             </div>
           </>
         )}

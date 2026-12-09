@@ -15,19 +15,19 @@
   height: 100vh;
   overflow-y: auto;
   position: relative;
-  background-color: #080808;
-  transition: all 0.3s ease;
+  background-color: #111111;
+  transition: margin-left 0.25s ease;
 }
 
 @media (min-width: 768px) {
   .sidebar-desktop-visible {
     transform: translateX(0) !important;
     position: fixed !important;
-    width: 280px !important;
+    width: 264px !important;
   }
 
   .main-workspace {
-    margin-left: 280px !important;
+    margin-left: 264px !important;
   }
 
   .mobile-hamburger-btn {
@@ -40,16 +40,16 @@
 }
 
 @media (max-width: 767px) {
-  .chat-header { padding: 12px !important; gap: 8px; }
+  .chat-header { padding: 12px 14px !important; gap: 8px; }
   .chat-header-left, .chat-header-title { min-width: 0; flex: 1; }
   .chat-header-actions { flex-shrink: 0; }
-  .chat-property-tag { display: none; }
+  .chat-property-tag { display: none !important; }
   .chat-new-button { white-space: nowrap; }
-  .chat-scroll { padding-bottom: 250px !important; }
+  .chat-scroll { padding-bottom: 220px !important; }
   .manual-type-tabs { flex-direction: column; gap: 4px; }
   .manual-type-tabs > button { width: 100%; min-width: 0; }
   .sidebar-desktop-visible {
-    width: 280px !important;
+    width: 264px !important;
     z-index: 60 !important;
   }
 

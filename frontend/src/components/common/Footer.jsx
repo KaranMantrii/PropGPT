@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, Shield, Heart } from 'lucide-react';
+import { Building2, Shield } from 'lucide-react';
 
 export default function Footer() {
   return (
